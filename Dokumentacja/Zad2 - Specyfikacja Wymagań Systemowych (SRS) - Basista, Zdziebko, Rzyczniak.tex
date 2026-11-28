@@ -20,6 +20,8 @@
 \usepackage{makeidx}
 \usepackage{hyperref}
 
+\usepackage{float}
+
 \makeindex
 
 \hypersetup{
@@ -36,7 +38,7 @@
 	\small
 	\begin{tabularx}{\textwidth}{|X|l|}
 		\hline
-			\textbf{ZSZS-SRS} -- Inżynieria Systemów Informacyjnych 2026/27 & Wersja 1.0\\
+			\textbf{ZSZS-SRS} -- Inżynieria Systemów Informacyjnych 2026/27 & Wersja 2.0\\
 		\hline
 			Specyfikacja Wymagań Systemowych (SRS) & 21.11.2026\\
 		\hline
@@ -100,6 +102,8 @@
 		\hline
 			21.11.2026r. & 1.0 & Formalna specyfikacja wymagań SRS w środowisku LaTeX (Laboratorium 2) & Ł. Basista, S. Zdziebko, M. Rzyczniak\\
 		\hline
+			28.11.2026r. & 2.0 & Rozszerzenie SRS o scenariusze PU-07 i PU-08, aktualizację macierzy spójności, diagram klas UML, diagram ER oraz 8 diagramów sekwencji UML (Laboratorium 3) & Ł. Basista, M. Rzyczniak\\
+		\hline
 	\end{tabularx}
 	
 	\newpage
@@ -159,8 +163,9 @@
 		 	\item \textbf{Rozdział 2} opisuje kontekst funkcjonowania systemu, trzy poziomy wymagań, charakterystykę sześciu ról użytkowników, główne moduły funkcjonalne oraz założenia i ograniczenia projektu.
 		 	\item \textbf{Rozdział 3} zawiera szczegółową specyfikację wymagań funkcjonalnych (od \textit{WF-001} do \textit{WF-010}) wraz z ustaleniem priorytetów, źródłami oraz kryteriami akceptacji.
 		 	\item \textbf{Rozdział 4} określa mierzalne wymagania niefunkcjonalne (od \textit{WNF-001} do \textit{WNF-007}) podzielonych na siedem kategorii jakościowych.
-		 	\item \textbf{Rozdział 5} zawiera dodatkowe szczegółowe scenariusze sześciu przypadków użycia (od \textit{PU-01} do \textit{PU-06}), diagram UML oraz macierz spójności.
-		 	\item \textbf{Rozdział 6} stanowi wygenerowany indeks pojęć i identyfikacji wymagań.
+		 	\item \textbf{Rozdział 5} zawiera szczegółowe scenariusze ośmiu przypadków użycia (od \textit{PU-01} do \textit{PU-08}), diagram przypadków użycia UML oraz macierz spójności.
+		 	\item \textbf{Rozdział 6} przedstawia modele klas UML, relacyjny model bazy danych oraz osiem diagramów sekwencji UML.
+		 	\item  \textbf{Indeks} stanowi wygenerowany skorowidz pojęć oraz identyfikatorów wymagań.
 		 \end{itemize}
 	
 	
@@ -260,10 +265,10 @@
 			
 			\wymaganieWF{WF-01}
 				{Uwierzytelnianie i kontrola uprawnień (RBAC)}
-				{ystem umożliwia logowanie pracowników za pomocą loginu lub szpitalnego adresu e-mail i hasła oraz egzekwuje uprawnienia dla 6 ról (w tym dziedziczenie uprawnień Lekarza przez Ordynatora oraz Pielęgniarki przez Oddziałową).}
+				{System umożliwia logowanie pracowników za pomocą loginu lub szpitalnego adresu e-mail i hasła oraz egzekwuje uprawnienia dla 6 ról (w tym dziedziczenie uprawnień Lekarza przez Ordynatora oraz Pielęgniarki przez Oddziałową).}
 				{Dyrektor, Ordynator, Lekarz, Oddziałowa, Pielęgniarka, Sanitariusz}
 				{Wysoki}
-				{US-DYR-06, US-DYR-07, US-ORD-02, US-ODD-05 (PU-01)}
+				{US-DYR-06, US-DYR-07, US-ORD-02, US-ODD-05 (PU-01, PU-07)}
 				{Użytkownik po poprawnym zalogowaniu widzi wyłącznie moduły przypisane do swojej roli; próba dostępu do zasobu innej roli kończy się odmową (HTTP 403).}
 				
 			\wymaganieWF{WF-002}
@@ -271,7 +276,7 @@
 				{System pozwala na zakładanie kont nowych pracowników, blokowanie kont osób odchodzących, modyfikację uprawnień kadry kierowniczej oraz dodawanie i edycję oddziałów szpitalnych.}
 				{Dyrektor}
 				{Wysoki}
-				{US-DYR-04, US-DYR-06, US-DYR-07}
+				{US-DYR-04, US-DYR-06, US-DYR-07 (PU-07)}
 				{Nowo utworzone konto pozwala na natychmiastowe zalogowanie, a zablokowane konto traci aktywną sesję i możliwość ponownego logowania.}
 				
 			\wymaganieWF{WF-003}
@@ -295,7 +300,7 @@
 				{System zapewnia tworzenie i edycję kart pacjentów, wystawianie e-recept i e-skierowań, rejestrowanie parametrów życiowych, wpisywanie raportów pielęgniarskich oraz odznaczanie wykonanych zleceń lekarskich.}
 				{Lekarz, Ordynator, Pielęgniarka, Oddziałowa}
 				{Wysoki}
-				{US-LEK-01, US-LEK-04, US-ORD-07, US-PIE-02, US-PIE-03, US-PIE-04}
+				{US-LEK-01, US-LEK-04, US-ORD-07, US-PIE-02, US-PIE-03, US-PIE-04 (PU-04, PU-08)}
 				{Każdy wpis w karcie pacjenta oraz odznaczenie zlecenia zapisywane jest z identyfikatorem pracownika i znacznikiem czasu.}
 			
 			\wymaganieWF{WF-006}
@@ -335,7 +340,7 @@
 				{System generuje raporty statystyczne, medyczne i kosztowe z pracy oddziałów, zestawia bieżące obłożenie łóżek oraz liczbę odrzuconych pacjentów i umożliwia ich eksport do czytelnego pliku PDF.}
 				{Dyrektor, Ordynator}
 				{Niski}
-				{US-DYR-01, US-DYR-02, US-DYR-03, US-DYR-05, US-DYR-08, US-DYR-09, US-ORD-03}
+				{US-DYR-01, US-DYR-02, US-DYR-03, US-DYR-05, US-DYR-08, US-DYR-09, US-ORD-03 (PU-07)}
 				{Wygenerowany raport zawiera aktualne dane zagregowane z bazy oraz poprawnie eksportuje się do pliku PDF z polskimi znakami.}
 				
 				
@@ -386,9 +391,9 @@
 			\hline
 			\textbf{Cel} & #3\\
 			\hline
-			\textbf{Główny Aktor} & #4\\
+			\textbf{Główny aktor} & #4\\
 			\hline
-			\textbf{Pomocniczy Aktor} & #5\\
+			\textbf{Pomocniczy aktor} & #5\\
 			\hline
 			\textbf{Warunki początkowe} & #6\\
 			\hline
@@ -419,10 +424,10 @@
 				\item Lekarz lub Pielęgniarka wskazuje docelową salę i łóżko oraz zatwierdza przyjęcie.
 				\item System zapisuje kartę pobytu w bazie danych, zmienia status łóżka na \textit{zajęte} i rejestruje wpis w logu audytowym.
 			\end{enumerate}}
-			{\textbf{A1 (Nowy pacjent w szpitalu):} W kroku 1 numer PESEL nie widnieje w lokalnej bazie - system otwiera pusty formularz rejestracji danych osobowych i kontaktowych, po czym przechodzi do kroku 3.\\
+			{\textbf{A1 (Nowy pacjent w szpitalu):} W kroku 1 numer PESEL nie widnieje w lokalnej bazie - system otwiera pusty formularz rejestracji danych osobowych i kontaktowych, po czym przechodzi do kroku 3.\newline
 				\textbf{A2 (Przyjęcie w trybie CITO):} W kroku 3 Lekarz oznacza tryb \textit{CITO} - system nadaje karcie najwyższy priorytet wizualny i wysyła natychmiastowe powiadomienie na ekranie Pielęgniarki.}
-			{\textbf{W1 (Brak wolnych łóżek/wstrzymane przyjęcia):} Jeśli wszystkie łóżka są zajęte lub Ordynator wstrzymał przyjęcia na oddział (UC-05), system blokuje zapis, wyświetla komunikat o braku miejsc i odnotowuje przypadek odrzucenia w statystykach dla Dyrektora (US-DYR-08).\\
-				\textbf{W2 (Błąd walidacji PESEL):} Niepoprawny PESEL blokuje zatwierdzenie formularza z komunikatem o błędzie.\\
+			{\textbf{W1 (Brak wolnych łóżek/wstrzymane przyjęcia):} Jeśli wszystkie łóżka są zajęte lub Ordynator wstrzymał przyjęcia na oddział (UC-05), system blokuje zapis, wyświetla komunikat o braku miejsc i odnotowuje przypadek odrzucenia w statystykach dla Dyrektora (US-DYR-08).\newline
+				\textbf{W2 (Błąd walidacji PESEL):} Niepoprawny PESEL blokuje zatwierdzenie formularza z komunikatem o błędzie.\newline
 				\textbf{Warunki końcowe:} Pacjent posiada aktywną kartę pobytu na oddziale, a wybrane łóżko ma status \textit{zajęte}.}
 		
 		\przypadekPU{PU-02}
@@ -438,8 +443,8 @@
 				\item System dodaje zabieg do harmonogramu oddziału oraz powiadamia Pielęgniarkę o konieczności przygotowania pacjenta (US-PIE-09).
 			\end{enumerate}}
 			{\textbf{A1 (Wymagana rezerwacja sali "R"):} W kroku 2 Lekarz zaznacza konieczność pobytu pacjenta po operacji na sali pooperacyjnej "R". System uruchamia przypadek \textit{UC-16} i kieruje wniosek o rezerwację łóżka na sali do weryfikacji przez Ordynatora.}
-			{\textbf{W1 (Kolizja terminów na bloku operacyjnym):} Jeśli wybrany termin bloku jest już zajęty, system odrzuca rezerwację i wyświetla podobne wolne terminy.\\
-				\textbf{W2 (Odrzucenie rezerwacji sali"R" przez Ordynatora):} Ordynator odrzuca wniosek z powodu braku obsady lub łóżek; system cofa status rezerwacji sali "R" do poziomu \textit{do poprawy} i powiadamia Lekarza.\\
+			{\textbf{W1 (Kolizja terminów na bloku operacyjnym):} Jeśli wybrany termin bloku jest już zajęty, system odrzuca rezerwację i wyświetla podobne wolne terminy.\newline
+				\textbf{W2 (Odrzucenie rezerwacji sali "R" przez Ordynatora):} Ordynator odrzuca wniosek z powodu braku obsady lub łóżek; system cofa status rezerwacji sali "R" do poziomu \textit{do poprawy} i powiadamia Lekarza.\\
 				\textbf{Warunki końcowe:} Zabieg operacyjny jest wpisany w harmonogram bloku i oddziału.}
 				
 		\przypadekPU{PU-03}
@@ -487,7 +492,7 @@
 				\item Pielęgniarka weryfikuje stanowisko i zmienia status łóżka na \textit{wolne} (UC-11).
 			\end{enumerate}}
 			{\textbf{A1 (Zgłoszenie usterki łóżka podczas dezynfekcji):} W kroku 2 Sanitariusz zauważa uszkodzenie mechaniczne łóżka - zamiast zgłaszać gotowość, uruchamia zgłoszenie awarii (UC-24), a Oddziałowa wyłącza łóżko z użytku (UC-12).}
-			{\textbf{W1 (Brak potwierdzenia przez Pielęgniarkę):} Do momentu zatwierdzenia przez Pielęgniarkę (krok 4) łóżko pozostaje zablokowane dla nowych przyjęć.\\
+			{\textbf{W1 (Brak potwierdzenia przez Pielęgniarkę):} Do momentu zatwierdzenia przez Pielęgniarkę (krok 4) łóżko pozostaje zablokowane dla nowych przyjęć.\newline
 				\textbf{Warunki końcowe:} Łóżko posiada status \textit{wolne} i jest widoczne w puli miejsc do przyjęć dla Lekarzy oraz Dyrektora.}
 		
 		\przypadekPU{PU-06}
@@ -503,8 +508,42 @@
 				\item Po dostarczeniu do miejsca docelowego Sanitariusz odznacza status \textit{zrealizowany}.
 			\end{enumerate}}
 			{\textbf{A1 (Weryfikacja tożsamości pacjenta przed transportem):} Przy transporcie pacjenta Sanitariusz wyszukuje go w systemie (UC-13), aby potwierdzić numer sali, łóżka oraz imię i nazwisko przed przewozem.}
-			{\textbf{W1 (Brak dostępnych sanitariuszy / przekroczenie czasu reakcji):} Jeśli zlecenie ze statusem CITO nie zostanie podjęte w ciągu 5 minut, system podświetla je jako pilne na ekranie Oddziałowej.\\
+			{\textbf{W1 (Brak dostępnych sanitariuszy / przekroczenie czasu reakcji):} Jeśli zlecenie ze statusem CITO nie zostanie podjęte w ciągu 5 minut, system podświetla je jako pilne na ekranie Oddziałowej.\newline
 				\textbf{Warunki końcowe:} Zlecenie transportowe ma status \textit{zrealizowany} wraz ze znacznikiem czasu wykonania.}
+			
+		
+		
+		\przypadekPU{PU-07}
+			{Raportowanie zarządcze i administracja szpitalem}
+			{Wygenerowanie zbiorczego raportu obłożenia i kosztów szpitala oraz wprowadzenie zmian w strukturze oddziałów lub uprawnieniach kont pracowników.}
+			{Dyrektor}
+			{Baza danych, rejestr audytowy RODO}
+			{Dyrektor jest zalogowany w systemie z uprawnieniami administracyjnymi (WF-001).}
+			{\begin{enumerate}
+				\item Dyrektor uruchamia generator raportów (UC-04) i wybiera raport obłożenia szpitala oraz kosztów.
+				\item System iteracyjnie oblicza obłożenie dla każdego z oddziałów i generuje dokument w formacie PDF.
+				\item Opcjonalnie Dyrektor modyfikuje strukturę wybranego oddziału (UC-03), co zostaje zapisane w bazie oraz w logu audytowym.
+				\item Opcjonalnie Dyrektor aktywuje lub blokuje konto pracownika i zmienia jego rolę RBAC (UC-02), co podlega zapisowi w logach systemowych.
+			\end{enumerate}}
+			{\textbf{A1 (Tylko odczyt raportu):} Dyrektor pobiera wygenerowany raport PDF bez wprowadzania zmian w strukturze oddziałów czy kontach pracowników.}
+			{\textbf{W1 (Próba dezaktywacji własnego konta):} System blokuje możliwość zablokowania aktywnego konta jedynego Dyrektora.\newline
+				\textbf{Warunki końcowe:} Raport PDF został wygenerowany, a ewentualne zmiany organizacyjne i RBAC zostały zapisane wraz z wpisem audytowym.}
+				
+		\przypadekPU{PU-08}
+		{Realizacja zleceń, gospodarka lekami i raport żywieniowy}
+		{Rejestracja parametrów życiowych pacjenta, bieżąca aktualizacja stanu leków oddziałowych z automatycznym uzupełnieniem z apteki oraz wygenerowanie raportu diet.}
+		{Pielęgniarka, Oddziałowa}
+		{Apteka szpitalna, Kuchnia}
+		{Pielęgniarka i Oddziałowa są zalogowane w systemie, a na oddziale przebywają aktywni pacjenci.}
+		{\begin{enumerate}
+			\item Pielęgniarka rejestruje parametry życiowe i realizację zleceń w karcie pobytu pacjenta (UC-18).
+			\item Pielęgniarka odznacza pobranie leku z magazynu oddziałowego, zmniejszając jego stan (UC-20).
+			\item Jeśli stan leku spadnie poniżej progu minimalnego, system powiadamia Oddziałową, która składa zamówienie uzupełniające do apteki szpitalnej.
+			\item Oddziałowa uruchamia generator dobowego raportu żywieniowego (UC-21) - system pobiera diety wszystkich aktywnych pacjentów i zwraca gotowy plik dla kuchni.
+		\end{enumerate}}
+		{\textbf{A1 (Stan leku powyżej progu):} Jeśli po aktualizacji zapas leku jest wystarczający, system pomija powiadomienie Oddziałowej i procedurę zamówienia.}
+		{\textbf{W1 (Brak leku na stanie oddziału):} System blokuje odjęcie ilości przekraczającej stan magazynowy i sugeruje natychmiastowe zamówienie pilne.\newline
+			\textbf{Warunki końcowe:} Wpis medyczny oraz nowy stan leków są zapisane w bazie, a kuchnia otrzymała aktualny raport diet.}
 		
 		\newpage
 		\subsection{Dodatek B - Diagram przypadków użycia UML}
@@ -532,28 +571,122 @@
 			\textbf{Wymaganie SRS} & \textbf{Powiązane User Stories (Lab 1)} & \textbf{UML (UC)} & \textbf{Scenariusz} \\
 			\hline
 			\endhead
-			\textbf{WF-001} (Autoryzacja RBAC) & US-DYR-06, US-DYR-07, US-ORD-02, US-ODD-05 & UC-01, UC-02 & PU-01 \\
+			\textbf{WF-001} (Autoryzacja RBAC) & US-DYR-06, US-DYR-07, US-ORD-02, US-ODD-05 & UC-01, UC-02 & PU-01, PU-07 \\
 			\hline
-			\textbf{WF-002} (Konta i struktura) & US-DYR-04, US-DYR-06, US-DYR-07 & UC-02, UC-03 & -- \\
+			\textbf{WF-002} (Konta i struktura) & US-DYR-04, US-DYR-06, US-DYR-07 & UC-02, UC-03 & PU-07 \\
 			\hline
 			\textbf{WF-003} (Ruch chorych i wypisy) & US-LEK-01, US-LEK-02, US-LEK-06, US-LEK-07, US-ORD-04, US-ORD-05, US-ORD-08 & UC-05, UC-08--10, UC-13 & PU-01, PU-04 \\
 			\hline
 			\textbf{WF-004} (Sale i stan łóżek) & US-ODD-06, US-ODD-07, US-ODD-10, US-PIE-05--07, US-SAN-05, US-SAN-06 & UC-11, UC-12, UC-23 & PU-01, PU-05 \\
 			\hline
-			\textbf{WF-005} (Karta i zlecenia) & US-LEK-01, US-LEK-04, US-ORD-07, US-PIE-02--04 & UC-14, UC-18 & PU-04 \\
+			\textbf{WF-005} (Karta i zlecenia) & US-LEK-01, US-LEK-04, US-ORD-07, US-PIE-02--04 & UC-14, UC-18 & PU-04, PU-08 \\
 			\hline
 			\textbf{WF-006} (Diagnostyka i blok) & US-LEK-03, US-LEK-05, US-LEK-09, US-LEK-10, US-ORD-09, US-PIE-01, US-PIE-08 & UC-15--17, UC-19 & PU-02, PU-03 \\
 			\hline
 			\textbf{WF-007} (Harmonogramy pracy) & US-ORD-01, US-ORD-06, US-ODD-02, US-ODD-03, US-PIE-09, US-SAN-08 & UC-06, UC-07 & PU-02 \\
 			\hline
-			\textbf{WF-008} (Leki, krew i kuchnia) & US-LEK-08, US-ODD-04, US-ODD-08, US-ODD-09, US-PIE-10, US-SAN-09 & UC-20, UC-21 & -- \\
+			\textbf{WF-008} (Leki, krew i kuchnia) & US-LEK-08, US-ODD-04, US-ODD-08, US-ODD-09, US-PIE-10, US-SAN-09 & UC-20, UC-21 & PU-08 \\
 			\hline
 			\textbf{WF-009} (Transport i awarie) & US-DYR-10, US-ORD-10, US-SAN-01--04, US-SAN-07, US-SAN-10 & UC-22--24 & PU-05, PU-06 \\
 			\hline
-			\textbf{WF-010} (Raporty i eksport PDF) & US-DYR-01--03, US-DYR-05, US-DYR-08, US-DYR-09, US-ORD-03 & UC-04 & -- \\
+			\textbf{WF-010} (Raporty i eksport PDF) & US-DYR-01--03, US-DYR-05, US-DYR-08, US-DYR-09, US-ORD-03 & UC-04 & PU-07 \\
 			\hline
 		\end{longtable}
 		
+	%Rozdział 6: Modele UML i ER
+	\newpage
+	\section{Modele projektowe systemu}
+	\label{sec:modele}
+		\subsection{Diagram klas UML}
+		Na rysunku \ref{fig:class_uml} zostały przedstawiony obiektowy model systemu ZSZS. Struktura opiera się na abstrakcyjnej klasie bazowej \textit{Pracownik}, po której kolejne klasy realizujące model RCAB dziedziczą. Model odwzorowuje hierarchię zasobów szpitalnych takich jak na przykład \textit{Oddzial} $\rightarrow$ \textit{Sala} $\rightarrow$ \textit{Lozko} oraz rejestr zdarzeń w systemie, który jest wymagany przez RODO.
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=1\linewidth, height=0.80\textheight, keepaspectratio]{Diagram klas UML.png}
+			\caption{Diagram klas UML systemu ZSZS}
+			\label{fig:class_uml}
+		\end{figure}
+		
+		\subsection{Model danych i diagram związków encji}
+		Rysunek \ref{fig:er_diagram} prezentuje relacyjny model bazy danych w notacji \textit{Crow's Foot}. Hierarchię pracowników spłaszczono do jednej tabeli \textit{Pracownik} z dyskryminatorem \textit{rola} oraz opcjonalnym numerem \textit{nrPWZ}. W diagramie uwzględniono klucze główne \texttt{PK}, klucze obce \texttt{FK}, ograniczenia unikalności \texttt{UQ} oraz wymagalność atrybutów, gdzie czarne punkty oznaczają pola \textit{NOT NULL}).
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.95\textwidth, height=0.78\textheight, keepaspectratio]{Diagram ER.png}
+			\caption{Diagram ER systemu ZSZS}
+			\label{fig:er_diagram}
+		\end{figure}
+		
+		\subsection{Diagramy sekwencji}
+		Na ośmiu diagramach sekwencji (Rysunki \ref{fig:seq_pu01} do \ref{fig:seq_pu08}) zostały naniesione dynamiczne zachowania systemu ZSZS oraz wymiana komunikatów pomiędzy aktorami a obiektami klas, odpowiadających scenariuszom od \textit{PU-01} do \textit{PU-08}. Nazwy operacji na strzałkach są zgodne z metodami zdefiniowanymi w diagramie klas przedstawionym we wcześniejszej części tego dokumentu (Rysunek \ref{fig:class_uml}).
+		
+		\paragraph{Legenda oznaczeń zastosowanych na diagramach sekwencji:}
+		\begin{itemize}
+			\item \textbf{Pionowe linie przerywane} - linie życia reprezentujące aktorów oraz obiekty klas systemu uczestniczące w scenariuszu, czas na diagramie płynie z góry na dół.
+			\item \textbf{Białe pionowe prostokąty} - przedziały czasu, w których dany obiekt przetwarza wywołanie.
+			\item \textbf{Strzałka ciągła} - synchroniczne wywołanie metody lub przesłanie komunikatu do innego obiektu (poprzedzone numerem kolejności kroku).
+			\item \textbf{Strzałka przerywana} - odpowiedź zwrotna lub potwierdzenie wykonania operacji.
+			\item \textbf{Ramka \texttt{alt}} - przebieg alternatywny, pozioma linia przerywana oddziela gałęzie warunków.
+			\item \textbf{Ramka \texttt{opt}} - przebieg opcjonalny (wykonywany wyłącznie przy spełnieniu warunku w nawiasach kwadratowych.
+			\item \textbf{Ramka \texttt{loop}} - wielokrotne powtórzenie sekwencji komunikatów.
+		\end{itemize}
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.92\textwidth, height=0.78\textheight, keepaspectratio]{../Diagramy sekwencji/PU-01 (UC-08, UC-11, UC-13) - Kwalifikacja i przyjęcie pacjenta na oddział.jpg}
+			\caption{Diagram sekwencji dla scenariusza PU-01 (UC-08, UC-11, UC-13): Kwalifikacja i przyjęcie pacjenta na oddział}
+			\label{fig:seq_pu01}
+		\end{figure}
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.92\textwidth, height=0.78\textheight, keepaspectratio]{../Diagramy sekwencji/PU-02 (UC-15, UC-16) - Zlecenie zabiegu operacyjnego i weryfikacja sali R.jpg}
+			\caption{Diagram sekwencji dla scenariusza PU-02 (UC-15, UC-16): Zlecenie zabiegu operacyjnego i weryfikacja sali R}
+			\label{fig:seq_pu02}
+		\end{figure}
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.92\textwidth, height=0.78\textheight, keepaspectratio]{../Diagramy sekwencji/PU-03 (UC-17) - Obsługa wyników badań z systemu LIS i alert krytyczny.jpg}
+			\caption{Diagram sekwencji dla scenariusza PU-03 (UC-17): Obsługa wyników badań z systemu LIS i alert krytyczny}
+			\label{fig:seq_pu03}
+		\end{figure}
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.92\textwidth, height=0.78\textheight, keepaspectratio]{../Diagramy sekwencji/PU-04 (UC-09, UC-10, UC-11) - Wystawienie i zatwierdzenie wypisu pacjenta.jpg}
+			\caption{Diagram sekwencji dla scenariusza PU-04 (UC-09, UC-10, UC-11): Wystawienie i zatwierdzenie wypisu pacjenta}
+			\label{fig:seq_pu04}
+		\end{figure}
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.92\textwidth, height=0.78\textheight, keepaspectratio]{../Diagramy sekwencji/PU-05 (UC-11, UC-12, UC-23, UC-24) - Dezynfekcja łóżka i przywrócenie dostępności.jpg}
+			\caption{Diagram sekwencji dla scenariusza PU-05 (UC-11, UC-12, UC-23, UC-24): Dezynfekcja łóżka i przywrócenie dostępności}
+			\label{fig:seq_pu05}
+		\end{figure}
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.92\textwidth, height=0.78\textheight, keepaspectratio]{../Diagramy sekwencji/PU-06 (UC-19, UC-22) - Obsługa zlecenia transportu materiału lub pacjenta.jpg}
+			\caption{Diagram sekwencji dla scenariusza PU-06 (UC-19, UC-22): Obsługa zlecenia transportu materiału lub pacjenta}
+			\label{fig:seq_pu06}
+		\end{figure}
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.92\textwidth, height=0.78\textheight, keepaspectratio]{../Diagramy sekwencji/PU-07 (UC-02, UC-03, UC-04) - Raportowanie zarządcze i administracja szpitalem.jpg}
+			\caption{Diagram sekwencji dla scenariusza PU-07 (UC-02, UC-03, UC-04): Raportowanie zarządcze i administracja szpitalem}
+			\label{fig:seq_pu07}
+		\end{figure}
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.92\textwidth, height=0.78\textheight, keepaspectratio]{../Diagramy sekwencji/PU-08 (UC-18, UC-20, UC-21) - Realizacja zleceń, gospodarka lekami i raport żywieniowy.jpg}
+			\caption{Diagram sekwencji dla scenariusza PU-08 (UC-18, UC-20, UC-21): Realizacja zleceń, gospodarka lekami i raport żywieniowy}
+			\label{fig:seq_pu08}
+		\end{figure}
+	
 	%Bibliografia
 	\newpage
 	\begin{thebibliography}{9}
