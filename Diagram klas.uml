@@ -1,0 +1,212 @@
+@startuml
+'Encje
+enum StatusLozka {
+Wolne
+Zajete
+Do_Dezynfekcji
+Wylaczone
+}
+
+enum TrybPrzyjecia {
+CITO
+SOR
+Skierowanie
+Planowy_Zabieg
+}
+
+enum StatusZlecenia {
+Zamowiony
+W_Drodze
+Zrealizowany
+}
+
+'Pracownicy
+abstract class Pracownik {
+- id: Long
+- imie: String
+- nazwisko: String
+- email: String
+- hasloHash: String
+- aktywny: Boolean
++ zaloguj(email,: String, haslo: String): Boolean
++ wyloguj(): void
++ przegladajGrafik(): List<GrafikDyzurow>
+}
+
+'Dyrektor
+class Dyrektor {
++ zarzadzajKontem(p: Pracownik, aktywny: Boolean): void
++ zmienStruktureOddzialow(o: Oddzial): void
++ generujRaportPDF(typ: String): File
++ przegladajAwarie(): List<ZgloszenieAwarii>
+}
+
+'Lekarz
+class Lekarz {
+- nrPWZ: String
++ kwalifikujPacjenta(p: Pacjent, tryb: TrybPrzyjecia): KartaPobytu
++ wystawWypis(k: KartaPobytu, epikryza: String): void
++ zlecBadanie(k: KartaPobytu, typ: String): ZlecenieBadania
++ zlecOperacje(k: KartaPobytu, termin: DataTime): ZabiegOperacyjny
++ zamowKrew(grupa: String, ilosc: Int): void
+}
+
+'Ordynator
+class Ordynator {
++ wstrzymajPrzyjecia(o: Oddzial, stan Boolean): void
++ akcpetujWypis(k: KartaPobytu): Boolean
++ ulozGrafikLekarzy(g: GrafikDyzurow): void
+}
+
+'Pielęgniarka
+class Pielegniarka {
++ rejestrujParametry(k: KartaPobytu, wpis: String): void
++ przypisDoLozka(k: KartaPobytu, l: Lozko): void
++ odznaczPobranieMaterialu(z: ZlecenieBadania): void
++ aktualizujStanLekow(lek: LekOddzialowy, ilosc: int): void
+}
+
+'Oddziałowa
+class Oddzialowa {
++ zarzadzajSalami(s: Sala, wylaczona: Boolean): void
++ zamowLekiZApteki(lek: LekOddzialowy, ilosc: Int): void
++ generujRaportDiet(): File
++ ulozGrafikPielegniarek(g: GrafikDyzurow): void
+}
+
+'Sanitariusz
+class Sanitariusz {
++ zmienStatusZlecenia(z: ZlecenieLogistyczne, s: StatusZlecenia): void
++ potwierdzDezynfekcje(l: Lozko): void
++ zglosAwarie(opis: String, lokalizacja: String): ZgloszenieAwarii
+}
+
+'Struktura szpitala
+class Oddzial {
+- id: Long
+- nazwa: String
+- przyjeciaWstrzymane: Boolean
++ obliczOblozenie(): Float
+}
+
+class Sala{
+- id: Long
+- numer: String
+- typSali: String
+- wylaczonaZUzytku: Boolean
++ dodajLozko(l: Lozko): void
+}
+
+class Lozko {
+- id: Long
+- numer: String
+- status: StatusLozka
++ ustawStatus(s: StatusLozka): void
+}
+
+'Pacjent i leczenie
+class Pacjent {
+- id: Long
+- pesel: String
+- imie: String
+- nazwisko: String
+- dieta: String
++ pobierzHistorieLeczenia(): List<KartaPobytu>
+}
+
+class KartaPobytu {
+- id: Long
+- dataPrzyjecia: DateTime
+- dataWypisu: DateTime
+- trybPrzyjecia: TrybPrzyjecia
+- stanZdrowia: String
+- wypisZatwierdzony: Boolean
++ dodajWpisMedyczny(tresc: String): void
+}
+
+class ZlecenieBadania {
+- id: Long
+- typBadania: String
+- materialPobrany: Boolean
+- wynik: String
+- czyKrytyczny: Boolean
++ zapiszWynik(wynik: String, krytyczny: Boolean): void
+}
+
+class ZabiegOperacyjny {
+- id: Long
+- nazwaProcedury: String
+- termin: DateTime
+- wymagaSaliR: Boolean
+- salaRZaakceptowana: Boolean
++ zarezerwujBlok(): Boolean
+}
+
+'Logistyka
+class ZlecenieLogistyczne {
+- id: Long
+- typ: String
+- status: StatusZlecenia
+- priorytetCITO: Boolean
++ aktualizujStatus(s: StatusZlecenia): void
+}
+
+class ZgloszenieAwarii {
+- id: Long
+- opis: String
+- lokalizacja: String
+- status: String
+- dataZgloszenia: DateTime
+}
+
+class LekOddzialowy {
+- id: Long
+- nazwa: String
+- kodATC: String
+- iloscNaStanie: Int
++ zmniejszStan(ilosc: Int): void
+}
+
+class GrafikDyzurow {
+- id: Long
+- dataOd: DateTime
+- dataDo: DateTime
++ sprawdzKolizje(): Boolean
+}
+
+class LogAudytowy {
+- id: Long
+- dataCzas: DateTime
+- akcja: String
+- szczegoly: String
++ zapiszZdarzenie(uzytkownik: Pracownik, akcja: String): void
+}
+
+'Relacje
+Pracownik <|-- Dyrektor
+Pracownik <|-- Lekarz
+Lekarz <|-- Ordynator
+Pracownik <|-- Pielegniarka
+Pielegniarka <|-- Oddzialowa
+Pracownik <|-- Sanitariusz
+
+Oddzial "1" *-- "1..*" Sala : posiada >
+Sala "1" *-- "1..*" Lozko : zawiera >
+Oddzial "1" o-- "0..*" LekOddzialowy : magazynuje >
+Oddzial "1" -- "1..*" Pracownik : zatrudnia >
+
+Pacjent "1" -- "0..*" KartaPobytu : posiada >
+KartaPobytu "0..1" -- "1" Lozko : zajmuje >
+KartaPobytu "1" *-- "0..*" ZlecenieBadania : zawiera >
+KartaPobytu "1" *-- "0..*" ZabiegOperacyjny : planuje >
+
+Lekarz "1" -- "0..*" KartaPobytu : prowadzi >
+Lekarz "1" -- "0..*" ZlecenieBadania : zleca >
+Ordynator "1" -- "0..*" ZabiegOperacyjny : weryfikuje salę R >
+
+Sanitariusz "1" -- "0..*" ZlecenieLogistyczne : realizuje >
+ZlecenieBadania "1" ..> "0..1" ZlecenieLogistyczne : generuje transport >
+Pracownik "1" -- "0..*" ZgloszenieAwarii : zgłasza >
+Pracownik "1" -- "0..*" GrafikDyzurow : ma przypisany >
+Pracownik ..> LogAudytowy : rejestruje dostęp >
+@enduml

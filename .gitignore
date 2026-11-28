@@ -1,0 +1,12 @@
+cat << 'EOF' > .gitignore
+*.aux
+*.log
+*.toc
+*.out
+*.idx
+*.ilg
+*.ind
+*.fls
+*.fdb_latexmk
+*.syntex.gz
+EOF

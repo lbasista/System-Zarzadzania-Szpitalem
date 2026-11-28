@@ -1,0 +1,590 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[protrusion=true, expansion=true]{microtype}
+
+\usepackage[top=3.2cm, bottom=2.5cm, left=2.2cm, right=2.2cm, headheight=42pt, headsep=0.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{makeidx}
+\usepackage{hyperref}
+
+\makeindex
+
+\hypersetup{
+	colorlinks=true,
+	linkcolor=black,
+	citecolor=blue,
+	urlcolor=blue
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L] {
+	\small
+	\begin{tabularx}{\textwidth}{|X|l|}
+		\hline
+			\textbf{ZSZS-SRS} -- Inżynieria Systemów Informacyjnych 2026/27 & Wersja 1.0\\
+		\hline
+			Specyfikacja Wymagań Systemowych (SRS) & 21.11.2026\\
+		\hline
+			\multicolumn{2}{|l|}{Zintegrowany System Zarządzania Szpitalem (ZSZS) -- Projekt nr 19}\\
+		\hline
+	\end{tabularx}
+}
+\fancyfoot[L]{\footnotesize Politechnika Krakowska -- WIEiK (IWiK)}
+\fancyfoot[R]{\footnotesize Strona \thepage\ z \pageref{LastPage}}
+
+\newcommand{\HRule}[1]{\rule{\linewidth}{#1}}
+
+\begin{document}
+	%Strona Tytułowa
+	\begin{titlepage}
+		\begin{center}
+			\vspace*{0.5cm}
+			\textsc{\Large Politechnika Krakowska\\im. Tadeusza Kościuszki w Krakowie}\\[0.2cm]
+			\textsc{\Large Wydział Inżynierii Elektrycznej i Komputerowej}\\[0.2cm]
+			\normalsize Kierunek: Informatyka w Inżynierii Komputerowej (niestacjonarne, semestr 7)\\[1.5cm]
+			
+			\normalsize Przedmiot: \textbf{Inżynieria Systemów Informatycznych}\\
+			\normalsize Prowadzący: \textbf{dr inż. Dariusz Dorota}\\[1.5cm]
+			
+			\HRule{0.5pt} \\[0.4cm]
+			{\LARGE \textbf{Specyfikacja Wymagań Systemowych (SRS)}}\\[0.3cm]
+			{\LARGE \textbf{Zintegrowany System Zarządzania Szpitalem (ZSZS)}}\\[0.2cm]
+			\HRule{2pt}\\[0.5cm]
+			
+			\normalsize Numer projektu z listy: \textbf{19}\\
+			\normalsize Wersja dokumentu: \textbf{1.0}\\
+			\normalsize Data opracowania: \textbf{21.11.2026r.}\\
+			
+			\vfill
+			
+			\begin{flushleft}
+				\textbf{Skład Zespołu:}
+			\end{flushleft}
+			\begin{tabularx}{\textwidth}{|X|X|}
+				\hline
+					\textbf{Imię} & \textbf{Nazwisko}\\
+				\hline
+					\textbf{Łukasz} & \textbf{Basista}\\
+				\hline
+					\textbf{Sebastian} & \textbf{Zdziebko}\\
+				\hline
+					\textbf{Miłosz} & \textbf{Rzyczniak}\\
+				\hline				
+			\end{tabularx}
+		\end{center}
+	\end{titlepage}
+	
+	\section*{Historia dokumentu}
+	\begin{tabularx}{\textwidth}{|l|l|X|l|}
+		\hline
+			\textbf{Data} & \textbf{Wersja} & \textbf{Dodano} & \textbf{Autorzy}\\ 
+		\hline
+			14.11.2026r. & 0.1 & Analiza wymagań, 60 historii użytkowników oraz diagram UML (Laboratorium 1) & Ł. Basista, S. Zdziebko, M. Rzyczniak\\  
+		\hline
+			15.11.2026r. & 0.2 & Studium Wykonywalności Projektu (Projekt 1) & Ł. Basista, S. Zdziebko, M. Rzyczniak\\  
+		\hline
+			21.11.2026r. & 1.0 & Formalna specyfikacja wymagań SRS w środowisku LaTeX (Laboratorium 2) & Ł. Basista, S. Zdziebko, M. Rzyczniak\\
+		\hline
+	\end{tabularx}
+	
+	\newpage
+	\tableofcontents
+	\newpage
+	
+	%ROZDZIAŁ 1: Wprowadzenie
+	\section{Wprowadzenie}
+		\subsection{Cel dokumentu}
+		Celem tego dokumentu jest zdefiniowanie formalnej specyfikacji wymagań oprogramowania dla projektowanego systemu informatycznego pn. \textbf{Zintegrowany System Zarządzania Szpitalem (ZSZS\index{ZSZS})}. Dokument stanowi podstawę referencyjną dla dalszych prac nad projektem, takich jak m.in. modelowanie baz danych, robienie architektury API, implementacji oraz weryfikacji testowej.
+		
+		Odbiorcami niniejszego dokumentu są:
+		\begin{itemize}
+			\item Prowadzący przedmiot Inżynieria Systemów Informacyjnych,
+			\item Zespół projektowo-programistyczny oraz testujący.
+		\end{itemize}
+		
+		\subsection{Zakres produktu}
+		\textbf{Zintegrowany System Zarządzania Szpitalem (ZSZS)} jest centralną aplikacją webową klasy HIS (\textit{ang. Hospital Information System}\index{HIS}) usprawniającą procesy medyczne, organizacyjne, logistyczne i zarządcze w wielooddziałowej placówce szpitalnej.
+		
+		 Główne cele oraz zakres projektowanego systemu obejmują:
+		 \begin{itemize}
+		 	\item cyfryzację ruchu chorych (kwalifikacje planowe oraz w trybie CITO, przyjęcia, przeniesienia na inny oddział, wypisy),
+		 	\item bieżącą ewidencję sal i łóżek (obsługa stanów dezynfekcji oraz wyłączeń spowodowanych remontami),
+		 	\item harmonogramowanie czasu pracy oraz przydziałów pracowników do odpowiednich sal i pacjentów,
+		 	\item obsługę zleceń diagnostycznych, wyników badań laboratoryjnych, oraz rezerwacji bloku operacyjnego oraz sal intensywnego nadzoru ("R"),
+		 	\item kontrolę zaplecza leków na oddziale, zapotrzebowania na krew oraz generowanie dobowych raportów diet,
+		 	\item koordynację zadań transportowych, sanitarnych (mycie pacjentów, dezynfekcja łóżek) oraz zgłaszania usterek technicznych i śledzenia ich statusu.
+		 \end{itemize}
+		 
+		 \subsection{Definicje, akronimy i skróty}
+		 \begin{itemize}
+		 	\item \textbf{ZSZS\index{ZSZS}} -- Zintegrowany System Zarządzania Szpitalem; projektowany system informatyczny będący podmiotem niniejszego dokumentu.
+		 	\item \textbf{SRS\index{SRS}} -- \textit{ang. Software Requirements Specification}; specyfikacja wymagań oprogramowania.
+		 	\item \textbf{HIS\index{HIS}} -- \textit{ang. Hospital Information System}; szpitalny system informatyczny.
+		 	\item \textbf{LIS\index{LIS}} -- \textit{ang. Laboratory Information System}; zewnętrzny system informatyczny laboratorium diagnostycznego.
+		 	\item \textbf{RBAC\index{RBAC}} -- \textit{ang. Role-Based Access Control}; kontrola dostępu oparta na rolach użytkowników.
+		 	\item \textbf{RODO/KRI\index{RODO}} -- Rozporządzenie Parlamentu Europejskiego i Rady UE 2016/679 o ochronie danych osobowych \cite{rodo} oraz Krajowe Ramy Interoperacyjności\cite{kri}.
+		 	\item \textbf{CITO\index{CITO}} -- tryb pilnego przyjęcia lub wykonania procedury medycznej, pomijająca standardową kolejkę.
+		 	\item \textbf{Sala "R"\index{Sala R}} -- sala dla pacjentów po operacjach oraz wymagających intensywnego nadzoru.
+		 	\item \textbf{US/WF/WNF/PU} -- odpowiednio: Historia Użytkownika (\textit{ang. User Story}), Wymagania Funkcjonalne, Wymagania Niefunkcjonalne oraz Przypadek Użycia (\textit{ang. Use Case}).
+		 \end{itemize}
+		 
+		 \subsection{Odwołania do literatury}
+		 Dokument opracowano w oparciu o następujące normy, regulacje prawne oraz projektowe dokumenty:
+		 \begin{itemize}
+		 	\item Norma \textbf{ISO/IEC/IEEE 29148:2018} określająca zasady inżynierii wymagań i strukturę dokumentacji SRS \cite{ieee29148}.
+		 	\item Rozporządzenie \textbf{RODO} (UE 2016/679) \cite{rodo}, Ustawa o prawach pacjenta i Rzeczniku Praw Pacjenta \cite{ustawa_pacjent} oraz Krajowe Ramy Interoperacyjności \cite{kri}.
+		 	\item Wytyczne Centrum e-Zdrowia (CSIOZ) w zakresie interoperacyjności systemów ochrony zdrowia (standardy FHIR, słowniki ICD-10 i ATC) \cite{csioz}.
+		 	\item Sprawozdanie z \textbf{Laboratorium 1} (\textit{Analiza wymagań systemu informacyjnego ZSZS}) zawierające 60 historii użytkowników oraz diagram przypadków użycia UML \cite{lab1}.
+		 	\item Opracowanie z \textbf{Zajęć Projektowych 1} (\textit{element Studium Wykonywalności ZSZS}) \cite{proj1}.
+		 \end{itemize}
+		 
+		 \subsection{Omówienie dokumentu}
+		 Dalsza część dokumentu jest zorganizowana w poniższy sposób:
+		 \begin{itemize}
+		 	\item \textbf{Rozdział 2} opisuje kontekst funkcjonowania systemu, trzy poziomy wymagań, charakterystykę sześciu ról użytkowników, główne moduły funkcjonalne oraz założenia i ograniczenia projektu.
+		 	\item \textbf{Rozdział 3} zawiera szczegółową specyfikację wymagań funkcjonalnych (od \textit{WF-001} do \textit{WF-010}) wraz z ustaleniem priorytetów, źródłami oraz kryteriami akceptacji.
+		 	\item \textbf{Rozdział 4} określa mierzalne wymagania niefunkcjonalne (od \textit{WNF-001} do \textit{WNF-007}) podzielonych na siedem kategorii jakościowych.
+		 	\item \textbf{Rozdział 5} zawiera dodatkowe szczegółowe scenariusze sześciu przypadków użycia (od \textit{PU-01} do \textit{PU-06}), diagram UML oraz macierz spójności.
+		 	\item \textbf{Rozdział 6} stanowi wygenerowany indeks pojęć i identyfikacji wymagań.
+		 \end{itemize}
+	
+	
+	%ROZDZIAŁ 2: Ogólny opis produktu
+	\newpage
+	\section{Ogólny opis produktu}
+		\subsection{Kontekst funkcjonowania i perspektywy wymagań}
+		System ZSZS działa jako aplikacja webowa w wewnętrznej sieci szpitalnej, integrując oddziały kliniczne z dyrekcją oraz zapleczem (laboratorium LIS, apteka szpitalna, bank krwi, kuchnia) poprzez wspólną relacyjną bazę danych \cite{proj1}.
+		
+		Zgodnie z metodyką inżynierii wymagań w projekcie wyodrębnione zostały trzy perspektywy \cite{sommerville}:
+		\begin{enumerate}
+			\item \textbf{Wymagania biznesowe} (perspektywa Dyrektora Szpitala i Ordynatorów oddziałów) - optymalizacja wykorzystania łóżek, kontrola kosztów oddziałów oraz zgodność z przepisami RODO \cite{rodo}.
+			\item \textbf{Wymagania użytkownika} (perspektywa personelu) - ujęte jako 60 historii użytkowników z Laboratorium 1 \cite{lab1} oraz szczegółowe scenariusze przypadków użycia w Rozdziale \ref{sec:dodatki}.
+			\item \textbf{Wymagania systemowe} (perspektywa twórców i testerów aplikacji) - sformalizowane jako wymagania funkcjonalne (Rozdział \ref{sec:wf}) oraz niefunkcjonalne (\ref{sec:wnf})).
+		\end{enumerate}
+		
+		\subsection{Charakterystyka użytkowników}
+		System przewidziany jest do obsługi sześciu ról w modelu RBAC \index{RBAC} wraz z dziedziczeniem uprawnień Lekarza przez Ordynatora oraz Pielęgniarki przez Oddziałowych \cite{lab1}:
+		\begin{itemize}
+			\item \textbf{Dyrektor\index{Dyrektor}} - zarządza strukturą szpitala i kontami pracowników, analizuje statystyki, koszty i obłożenie szpitala. Ma możliwość generowania raportów w formacie PDF oraz monitoruje zgłoszenia awarii.
+			\item \textbf{Ordynator\index{Ordynator}} - posiada uprawnienia Lekarza; dodatkowo układa grafiki i przydziela sale, wstrzymuje przyjęcia na swoim oddziale, akceptuje wypisy, recepty i rezerwacje sali "R" oraz zgłasza dyrekcji usterki.
+			\item \textbf{Lekarz\index{Lekarz}} - prowadzi karty pacjentów, kwalifikuje do przyjęć (CITO, SOR, planowe), wystawia wypisy, recepty oraz skierowania. Może zlecać badania i operacje (rezerwacja sal operacyjnych), zamawia leki i krew z apteki oraz odbiera alerty o krytycznych wynikach swoich pacjentów.
+			\item \textbf{Oddziałowa\index{Oddziałowa}} - Posiada uprawnienia Pielęgniarek; dodatkowo ma możliwość układania grafików i przydzielania pielęgniarek, zarządza łóżkami na swoim oddziale i wyłącza sale w razie potrzeby. Może zamawiać leki z apteki, nadzoruje dezynfekcję łóżek oraz generuje codzienne raporty diet pacjentów dla kuchni.
+			\item \textbf{Pielęgniarka\index{Pielęgniarka}} - rejestruje parametry życiowe pacjentów oraz generuje raporty, realizuje zalecenia lekarskie, przypisuje pacjentów do łóżek, zmienia status łóżek (do dezynfekcji/wolne), odznacza pobranie próbek do badań i aktualizuje stan leków na oddziale.
+			\item \textbf{Sanitariusz\index{Sanitariusz}} - obsługuje zlecenia transportowe (zamówiony/w drodze/zrealizowany), wykonuje dezynfekcję łóżek i mycie pacjentów, odbiera informacje o lekach do odebrania ze szpitalnej apteki oraz śledzi awarie techniczne.
+		\end{itemize}
+		
+		\subsection{Główne funkcje aplikacji}
+		Podstawowe obszary funkcjonalne systemu ZSZS zostały zestawione i przedstawione w Tabeli \ref{tab:funkcje} znajdującej się w dalszej części tego rozdziału.
+		
+		\begin{table}[h!]
+			\centering
+			\caption{Główne moduły funkcjonalne systemu ZSZS}
+			\label{tab:funkcje}
+			\begin{tabularx}{\textwidth}{|l|l|X|}
+				\hline
+					\textbf{ID} & \textbf{Obszar} & \textbf{Zakres funkcji} \\
+				\hline
+					MF-01 & Administracja i RBAC & Logowanie, zarządzanie kontami, uprawnieniami i strukturą oddziałów.\\
+				\hline
+					MF-02 & Ruch chorych łóżek & Kwalifikacja, wyszukiwanie po PESEL, przyjęcia, transfery, wypisy, statystyki łóżek.\\
+				\hline
+					MF-03 & Diagnostyka i leczenie & Karty pacjentów, zlecenia badań i operacji, rezerwacja bloku i sali "R", alerty krytyczne.\\
+				\hline
+					MF-04 & Harmonogramy pracy & Grafiki dyżurów oraz przydziały lekarzy i pielęgniarek do sal.\\
+				\hline
+					MF-05 & Apteka, krew i kuchnia & Ewidencja leków oddziałowych, zamówienia leków, krwi, raporty diet.\\
+				\hline
+					MF-06 & Logistyka i awarie & Zlecenia transportowe, dezynfekcja łóżek, mycie pacjentów, obsługa usterek.\\
+				\hline
+					MF-07 & Raportowanie & Statystyki pracy i kosztów oddziałów, obłożenie łóżek, eksport do PDF.\\
+				\hline
+			\end{tabularx}
+		\end{table}
+		
+		\subsection{Ograniczenia}
+		\begin{itemize}
+			\item \textbf{Prawne}: zgodność z RODO \cite{rodo} oraz Ustawą o prawach pacjenta \cite{ustawa_pacjent} (szyfrowanie transmisji, wylogowanie po 10 minutach bezczynności, logowanie dostępu do kart pacjentów) \cite{proj1}.
+			\item \textbf{Techniczne}: Architektura rozdzielona (React + Node.js + PostgreSQL), komunikacja REST/JSON oraz przygotowanie pod wymianę danych w standardzie FHIR i słownikach ICD-10/ATC \cite{proj1}.
+			\item \textbf{Infrastrukturalne}: Wymagany dostęp do wewnętrznej sieci szpitalnej (LAN/Wi-Fi) oraz przeglądarki internetowej na PC lub tablecie; uruchomienie serwerowe w kontenerach Docker \cite{proj1}.
+		\end{itemize}
+		
+		\subsection{Założenia i zależności}
+		\begin{itemize}
+			\item Konta pracowników zakładane są wyłącznie przez Dyrekcję placówki (brak możliwośąci zarejestrowania się z zewnątrz) \cite{lab1},
+			\item Wymiana danych z laboratorium (LIS), apteką, bankiem krwi i kuchnią odbywa się przez dedykowane interfejsy API (lub ich symulatory w środowisku testowym) \cite{proj1},
+			\item Serwer szpitalny zapewnia ciągłość pracy 24/7/365 oraz automatyczne codzienne kopie zapasowe bazy danych \cite{lab1, proj1}.
+		\end{itemize}
+
+		
+		%ROZDZIAŁ 3: Wymagania funkcjonalne
+		\newpage
+		\section{Wymagania funkcjonalne}
+		\label{sec:wf}
+		\newcommand{\wymaganieWF}[7]{
+			\begin{longtable}{|p{4.2cm}|p{11.5cm}|}
+				\hline
+				\textbf{Identyfikator} & \textbf{#1}\index{#1}\\
+				\hline
+				\textbf{Nazwa} & \textbf{#2}\\
+				\hline
+				\textbf{Opis} & #3\\
+				\hline
+				\textbf{Aktor} & #4\\
+				\hline
+				\textbf{Priorytet} & #5\\
+				\hline
+				\textbf{Źródło} & #6\\
+				\hline
+				\textbf{Kryterium akceptacji} & #7\\
+				\hline
+			\end{longtable}
+			\vspace{0.2cm}
+		}
+		
+			Poniżej została przedstawiona szczegółowa specyfikacja wymagań funkcjonalnych systemu ZSZS, wynikająca z historii użytkowników oraz diagramu przypadków użycia z Laboratorium 1 \cite{lab1} (Rysunek \ref{fig:uml}).
+			
+			\wymaganieWF{WF-01}
+				{Uwierzytelnianie i kontrola uprawnień (RBAC)}
+				{ystem umożliwia logowanie pracowników za pomocą loginu lub szpitalnego adresu e-mail i hasła oraz egzekwuje uprawnienia dla 6 ról (w tym dziedziczenie uprawnień Lekarza przez Ordynatora oraz Pielęgniarki przez Oddziałową).}
+				{Dyrektor, Ordynator, Lekarz, Oddziałowa, Pielęgniarka, Sanitariusz}
+				{Wysoki}
+				{US-DYR-06, US-DYR-07, US-ORD-02, US-ODD-05 (PU-01)}
+				{Użytkownik po poprawnym zalogowaniu widzi wyłącznie moduły przypisane do swojej roli; próba dostępu do zasobu innej roli kończy się odmową (HTTP 403).}
+				
+			\wymaganieWF{WF-002}
+				{Zarządzanie kontami pracowników i strukturą szpitala}
+				{System pozwala na zakładanie kont nowych pracowników, blokowanie kont osób odchodzących, modyfikację uprawnień kadry kierowniczej oraz dodawanie i edycję oddziałów szpitalnych.}
+				{Dyrektor}
+				{Wysoki}
+				{US-DYR-04, US-DYR-06, US-DYR-07}
+				{Nowo utworzone konto pozwala na natychmiastowe zalogowanie, a zablokowane konto traci aktywną sesję i możliwość ponownego logowania.}
+				
+			\wymaganieWF{WF-003}
+				{Kwalifikacja, przyjęcia, transfery i wypisy pacjentów}
+				{System umożliwia wyszukiwanie pacjentów po numerze PESEL lub nazwisku, kwalifikację do przyjęcia (CITO, SOR, skierowanie, planowy zabieg), zmianę statusu stanu zdrowia, zlecanie przeniesień między oddziałami oraz wystawianie wypisów (wymagających akceptacji Ordynatora).}
+				{Lekarz, Ordynator}
+				{Wysoki}
+				{US-LEK-01, US-LEK-02, US-LEK-06, US-LEK-07, US-ORD-04, US-ORD-05, US-ORD-08 (PU-01, PU-04)}
+				{Pacjent zostaje zarejestrowany w karcie oddziału z przypisanym trybem przyjęcia, a karta wypisowa nie może zostać wydrukowana przed zatwierdzeniem jej przez Ordynatora.}
+			
+			\wymaganieWF{WF-004}
+				{Zarządzanie salami i cyklem życia stanowisk łóżkowych}
+				{System umożliwia edycję liczby łóżek w salach, wyłączanie sal z użytku (remont/awaria), przypisywanie pacjentów do wolnych łóżek oraz obsługę statusów łóżka: wolne, zajęte, do dezynfekcji.}
+				{Oddziałowa, Pielęgniarka, Sanitariusz}
+				{Wysoki}
+				{US-ODD-06, US-ODD-07, US-ODD-10, US-PIE-05, US-PIE-06, US-PIE-07, US-SAN-05, US-SAN-06 (PU-01, PU-05)}
+				{System blokuje przypisanie nowego pacjenta do łóżka ze statusem \textit{do dezynfekcji} lub w sali wyłączonej z użytku do momentu potwierdzenia dezynfekcji.}
+			
+			\wymaganieWF{WF-005}
+				{Prowadzenie dokumentacji medycznej i realizacja zleceń}
+				{System zapewnia tworzenie i edycję kart pacjentów, wystawianie e-recept i e-skierowań, rejestrowanie parametrów życiowych, wpisywanie raportów pielęgniarskich oraz odznaczanie wykonanych zleceń lekarskich.}
+				{Lekarz, Ordynator, Pielęgniarka, Oddziałowa}
+				{Wysoki}
+				{US-LEK-01, US-LEK-04, US-ORD-07, US-PIE-02, US-PIE-03, US-PIE-04}
+				{Każdy wpis w karcie pacjenta oraz odznaczenie zlecenia zapisywane jest z identyfikatorem pracownika i znacznikiem czasu.}
+			
+			\wymaganieWF{WF-006}
+				{Obsługa diagnostyki, wyników krytycznych i bloku operacyjnego}
+				{System umożliwia zlecanie badań laboratoryjnych, oznaczanie pobrania materiału biologicznego, odbieranie wyników (z automatycznym alertem o wynikach krytycznych) oraz rezerwację bloku operacyjnego i sali ,,R'' (z weryfikacją Ordynatora).}
+				{Lekarz, Ordynator, Pielęgniarka}
+				{Wysoki}
+				{US-LEK-03, US-LEK-05, US-LEK-09, US-LEK-10, US-ORD-09, US-PIE-01, US-PIE-08 (PU-02, PU-03)}
+				{Wpłynięcie wyniku oznaczonego jako krytyczny generuje natychmiastowe powiadomienie dla lekarza; rezerwacja sali ,,R'' trafia do kolejki akceptacji Ordynatora.}
+			
+			\wymaganieWF{WF-007}
+				{Zarządzanie harmonogramami pracy i przydziałami sal}
+				{System umożliwia układanie grafików pracy lekarzy i pielęgniarek, przydzielanie personelu do konkretnych sal i pacjentów oraz podgląd własnego grafiku i zaplanowanych zabiegów przez wszystkich pracowników.}
+				{Ordynator, Oddziałowa, Lekarz, Pielęgniarka, Sanitariusz}
+				{Średni}
+				{US-ORD-01, US-ORD-06, US-ODD-02, US-ODD-03, US-PIE-09, US-SAN-08}
+				{Zapisanie grafiku aktualizuje widok dyżurów dla przypisanych pracowników i wykrywa nakładanie się zmian tej samej osoby.}
+			
+			\wymaganieWF{WF-008}
+				{Gospodarka lekami, krwią oraz raportowanie żywieniowe}
+				{System umożliwia podgląd i aktualizację stanu leków oddziałowych, zamawianie leków z apteki szpitalnej i krwi z banku krwi, powiadamianie sanitariuszy o lekach do odbioru oraz generowanie dobowych raportów diet dla kuchni.}
+				{Lekarz, Oddziałowa, Pielęgniarka, Sanitariusz}
+				{Średni}
+				{US-LEK-08, US-ODD-04, US-ODD-08, US-ODD-09, US-PIE-10, US-SAN-09}
+				{Pobranie leku zmniejsza stan magazynowy oddziału, a raport dobowy poprawnie sumuje liczbę pacjentów według przypisanych im diet.}
+			
+			\wymaganieWF{WF-009}
+				{Obsługa zleceń transportowych, sanitarnych i awarii}
+				{System umożliwia odbieranie i zmianę statusu zleceń transportowych (zamówiony, w drodze, zrealizowany), obsługę zleceń mycia pacjentów i dezynfekcji łóżek oraz zgłaszanie i śledzenie statusu usuwania awarii technicznych.}
+				{Sanitariusz, Ordynator, Dyrektor}
+				{Średni}
+				{US-DYR-10, US-ORD-10, US-SAN-01, US-SAN-02, US-SAN-03, US-SAN-04, US-SAN-07, US-SAN-10 (PU-05, PU-06)}
+				{Zmiana statusu zlecenia lub zgłoszenie awarii jest natychmiast widoczne dla zleceniodawcy oraz Dyrektora.}
+			
+			\wymaganieWF{WF-010}
+				{Analityka zarządcza, raportowanie i eksport do PDF}
+				{System generuje raporty statystyczne, medyczne i kosztowe z pracy oddziałów, zestawia bieżące obłożenie łóżek oraz liczbę odrzuconych pacjentów i umożliwia ich eksport do czytelnego pliku PDF.}
+				{Dyrektor, Ordynator}
+				{Niski}
+				{US-DYR-01, US-DYR-02, US-DYR-03, US-DYR-05, US-DYR-08, US-DYR-09, US-ORD-03}
+				{Wygenerowany raport zawiera aktualne dane zagregowane z bazy oraz poprawnie eksportuje się do pliku PDF z polskimi znakami.}
+				
+				
+	%ROZDZIAŁ 4: Wymagania niefunkcjonalne
+	\newpage
+	\section{Wymagania niefunkcjonalne}
+	\label{sec:wnf}
+		Wymagania niefunkcjonalne pogrupowano w siedmiu kategoriach jakościowych zgodnie z wytycznymi specyfikacji SRS (Tabela \ref{tab:wnf}).
+		
+		\begin{longtable}{|p{2.2cm}|p{3.4cm}|p{9.9cm}|}
+			\caption{Specyfikacja wymagań niefunkcjonalnych systemu ZSZS}
+			\label{tab:wnf}\\
+			\hline
+			\textbf{ID} & \textbf{Kategoria} & \textbf{Opis wymagania i metryka weryfikacji}\\
+			\hline
+			\endfirsthead
+			\hline
+			\textbf{ID} & \textbf{Kategoria} & \textbf{Opis wymagania i metryka weryfikacji}\\
+			\hline
+			\endhead
+				\textbf{WNF-001}\index{WNF-001} & Wydajność i efektywność & Czas odpowiedzi systemu dla standardowych operacji (wyszukiwanie po PESEL, zmiana statusu łóżka, zapis pomiaru) nie może przekraczać 1 sekundy, przy jednocześnie aktywnych 100 użytkownikach.\\
+			\hline
+				\textbf{WNF-002}\index{WNF-002} & Bezpieczeństwo & Dostęp do systemu wymaga uwierzytelnienia (login lub firmowy adres e-mail wraz z hasłem haszowanym algorytmem bcrypt). Transmisja odbywa się wyłącznie przez szyfrowany protokół HTTPS. Sesja użytkownika wygasa automatycznie po 10 minutach bezczynności, a każdy dokonany przez pracownika wgląd w kartę pacjenta jest odnotowywany w rejestrze (zgodność z RODO \cite{rodo}).\\
+			\hline
+				\textbf{WNF-003}\index{WNF-003} & Niezawodność i dostępność & System musi być przystosowany do pracy ciągłej w trybie 24/7/365 (dostępność SLA na poziomie min. 99,5\%) oraz zapewniać automatyczne tworzenie kopii zapasowych bazy danych co najmniej raz na dobę.\\
+			\hline
+				\textbf{WNF-004}\index{WNF-004} & Użyteczność & Interfejs użytkownika musi być responsywny (RWD), czytelny na monitorach komputerowych oraz tabletach medycznych, z zachowaniem wysokiego kontrastu (zgodność z wytycznymi dostępności WCAG 2.1) oraz spójnego układu nawigacji.\\
+			\hline
+				\textbf{WNF-005}\index{WNF-005} & Utrzymywalność & Architektura aplikacji musi być modułowa z wyraźnym rozdzieleniem warstwy prezentacji od warstwy logiki oraz wyposażona w mechanizm przechwytywania wyjątków, który wyświetla użytkownikowi czytelne komunikaty o błędach.\\
+			\hline
+				\textbf{WNF-006}\index{WNF-006} & Przenośność i kompatybilność & Aplikacja kliencka musi działać poprawnie bez instalacji dodatkowych wtyczek w przeglądarkach Google Chrome, Microsoft Edge oraz Mozilla Firefox w wersjach desktopowych i mobilnych. Środowisko serwerowe musi być skonteneryzowane Dockerem.\\
+			\hline
+				\textbf{WNF-007}\index{WNF-007} & Skalowalność & Bezstanowa warstwa API oparta na tokenach JWT oraz relacyjna baza danych PostgreSQL, muszą umożliwiać skalowanie wertykalne i horyzontalne bez modyfikacji kodu źródłowego.\\
+			\hline
+		\end{longtable}
+	
+	
+	%ROZDZIAŁ 5: Dodatkowe 6 szczegółowych przypadków użycia
+	\newpage
+	\section{Dodatkowe przypadki użycia}
+	\label{sec:dodatki}
+	\newcommand{\przypadekPU}[9]{
+		\begin{longtable}{|p{4.5cm}|p{11.2cm}|}
+			\hline
+			\textbf{Identyfikator} & \textbf{#1}\index{#1}\\
+			\hline
+			\textbf{Nazwa} & \textbf{#2}\\
+			\hline
+			\textbf{Cel} & #3\\
+			\hline
+			\textbf{Główny Aktor} & #4\\
+			\hline
+			\textbf{Pomocniczy Aktor} & #5\\
+			\hline
+			\textbf{Warunki początkowe} & #6\\
+			\hline
+			\textbf{Podstawowy scenariusz} & #7\\
+			\hline
+			\textbf{Alternatywny scenariusz} & #8\\
+			\hline
+			\textbf{Wyjątkowy scenariusz/Warunki końcowe} & #9\\
+			\hline
+		\end{longtable}
+		\vspace{0.3cm}
+	}
+	
+		\subsection{Dodatek A - Szczegółowa specyfikacja przypadków użycia}
+		Poniżej zostały opracowane i przedstawione szczegółowe scenariusze dla sześciu kluczowych przypadków użycia wybranych z diagramu UML z Laboratorium 1 (\ref{fig:uml}), które obejmuje wszystkie główne szpitalne procesy oraz wszystkie zaplanowane role użytkowników.
+		
+		\przypadekPU{PU-01}
+			{Kwalifikacja i przyjęcie pacjenta na oddział wraz z przypisaniem go do łóżka}
+			{Zarejestrowanie pacjenta w systemie, nadanie trybu przyjęcia oraz przypisanie go do wolnego, zdezynfekowanego łóżka na oddziale.}
+			{Lekarz lub Ordynator}
+			{Pielęgniarka, baza pacjentów (PESEL)}
+			{Lekarz jest zalogowany w systemie (WF-001). Oddział nie ma wstrzymanych przyjęć przez Ordynatora i posiada co najmniej jedno łóżko ze statusem \textit{wolne}.}
+			{\begin{enumerate}
+				\item Lekarz wybiera opcję przyjęcia nowego pacjenta i wyszukuje go po numerze PESEL (UC-13).
+				\item System pobiera dane pacjenta lub otwiera formularz nowej karty, jeśli to nowa osoba, i wyświetla formularz kwalifikacji (UC-08).
+				\item Lekarz określa tryb przyjęcia (CITO, SOR, skierowanie, planowy zabieg), stan pacjenta (stabilny/niestabilny) oraz dokonuje rozpoznania wstępnego.
+				\item System wywołuje przypisanie do łóżka (UC-11) i prezentuje listę dostępnych łóżek ze statusem \textit{wolne}, na których można jeszcze położyć podopiecznych.
+				\item Lekarz lub Pielęgniarka wskazuje docelową salę i łóżko oraz zatwierdza przyjęcie.
+				\item System zapisuje kartę pobytu w bazie danych, zmienia status łóżka na \textit{zajęte} i rejestruje wpis w logu audytowym.
+			\end{enumerate}}
+			{\textbf{A1 (Nowy pacjent w szpitalu):} W kroku 1 numer PESEL nie widnieje w lokalnej bazie - system otwiera pusty formularz rejestracji danych osobowych i kontaktowych, po czym przechodzi do kroku 3.\\
+				\textbf{A2 (Przyjęcie w trybie CITO):} W kroku 3 Lekarz oznacza tryb \textit{CITO} - system nadaje karcie najwyższy priorytet wizualny i wysyła natychmiastowe powiadomienie na ekranie Pielęgniarki.}
+			{\textbf{W1 (Brak wolnych łóżek/wstrzymane przyjęcia):} Jeśli wszystkie łóżka są zajęte lub Ordynator wstrzymał przyjęcia na oddział (UC-05), system blokuje zapis, wyświetla komunikat o braku miejsc i odnotowuje przypadek odrzucenia w statystykach dla Dyrektora (US-DYR-08).\\
+				\textbf{W2 (Błąd walidacji PESEL):} Niepoprawny PESEL blokuje zatwierdzenie formularza z komunikatem o błędzie.\\
+				\textbf{Warunki końcowe:} Pacjent posiada aktywną kartę pobytu na oddziale, a wybrane łóżko ma status \textit{zajęte}.}
+		
+		\przypadekPU{PU-02}
+			{Zlecenie zabiegu operacyjnego i weryfikacja rezerwacji sali "R"}
+			{Zaplanowanie zabiegu operacyjnego dla pacjenta, rezerwacja bloku operacyjnego oraz uzyskanie akceptacji Ordynatora na miejsce na sali pooperacyjnej "R".}
+			{Lekarz}
+			{Ordynator, Pielęgniarka}
+			{Lekarz jest zalogowany; pacjent posiada aktywną kartę leczenia na oddziale.}
+			{\begin{enumerate}
+				\item Lekarz otwiera kartę pacjenta i wybiera funkcję zlecenia zabiegu operacyjnego (UC-15).
+				\item Lekarz wskazuje rodzaj procedury, planowany termin, zespół operacyjny oraz rezerwuje wolny termin na bloku operacyjnym.
+				\item System sprawdza dostępność bloku w wyszukanym przedziale czasowym i zapisuje wstępną rezerwację zabiegu.
+				\item System dodaje zabieg do harmonogramu oddziału oraz powiadamia Pielęgniarkę o konieczności przygotowania pacjenta (US-PIE-09).
+			\end{enumerate}}
+			{\textbf{A1 (Wymagana rezerwacja sali "R"):} W kroku 2 Lekarz zaznacza konieczność pobytu pacjenta po operacji na sali pooperacyjnej "R". System uruchamia przypadek \textit{UC-16} i kieruje wniosek o rezerwację łóżka na sali do weryfikacji przez Ordynatora.}
+			{\textbf{W1 (Kolizja terminów na bloku operacyjnym):} Jeśli wybrany termin bloku jest już zajęty, system odrzuca rezerwację i wyświetla podobne wolne terminy.\\
+				\textbf{W2 (Odrzucenie rezerwacji sali"R" przez Ordynatora):} Ordynator odrzuca wniosek z powodu braku obsady lub łóżek; system cofa status rezerwacji sali "R" do poziomu \textit{do poprawy} i powiadamia Lekarza.\\
+				\textbf{Warunki końcowe:} Zabieg operacyjny jest wpisany w harmonogram bloku i oddziału.}
+				
+		\przypadekPU{PU-03}
+			{Obsługa wyników badań laboratoryjnych i alertu o wyniku krytycznym}
+			{Odebranie wyników badań z laboratorium, powiadomienie lekarza o wartościach zagrażających życiu oraz udostępnienie wyników w karcie pacjenta.}
+			{System zewnętrzny LIS/Lekarz}
+			{Pielęgniarka, Ordynator}
+			{W systemie istnieje aktywne zlecenie badania (UC-15) powiązane z pobraniem materiału do badań laboratoryjnych (UC-19).}
+			{\begin{enumerate}
+				\item System odbiera za pośrednictwem API pakiet wyników badań z laboratorium (LIS).
+				\item System waliduje strukturę danych i przypisuje wyniki do odpowiedniej karty  pacjenta (UC-17).
+				\item System porównuje wartości parametrów z zakresami referencyjnymi.
+				\item Lekarz oraz Pielęgniarka otwierają kartę pacjenta i przeglądają wyniki badań.
+			\end{enumerate}}
+			{\textbf{A1 (Wykrycie wyniku krytycznego):} W kroku 3 co najmniej jeden parametr przekracza próg krytyczny. System oznacza wynik kolorem czerwonym, wysyła natychmiastowe powiadomienie alarmowe na ekran Lekarza prowadzącego (US-LEK-10) oraz wymaga potwierdzenia odczytania alertu.}
+			{\textbf{W1 (Błąd integracji / nieznane ID zlecenia):} Jeśli komunikat z LIS zawiera nieznany identyfikator zlecenia, system umieszcza go w buforze błędów integracji i powiadamia administratora bez utraty danych.\\
+				\textbf{Warunki końcowe:} Wyniki badań są trwale zapisane w historii leczenia pacjenta.}
+				
+		\przypadekPU{PU-04}
+		{Wystawienie i zatwierdzenie wypisu pacjenta ze szpitala}
+		{Zakończenie hospitalizacji pacjenta, wygenerowanie dokumentacji wypisowej po obowiązkowej akceptacji Ordynatora oraz zwolnienie łóżka do dezynfekcji.}
+		{Lekarz}
+		{Ordynator, Pielęgniarka, Sanitariusz}
+		{Pacjent przebywa na oddziale i ma uzupełnioną historię leczenia.}
+		{\begin{enumerate}
+				\item Lekarz inicjuje proces wypisu w karcie pacjenta (\texttt{UC-09}), uzupełnia epikryzę, zalecenia oraz wystawia e-recepty i e-skierowania (\texttt{UC-14}).
+				\item System automatycznie uruchamia procedurę weryfikacji przez Ordynatora (\texttt{UC-10}, relacja \texttt{<<include>>}) i ustawia status wypisu na \textit{Oczekuje na akceptację}.
+				\item Ordynator przegląda kartę wypisową i zatwierdza wypis pacjenta.
+				\item System generuje finalną kartę informacyjną leczenia szpitalnego (PDF), zamyka pobyt pacjenta na oddziale i zmienia status jego łóżka na \textit{do dezynfekcji} (\texttt{UC-11}).
+		\end{enumerate}}
+		{\textbf{A1 (Cofnięcie wypisu do uzupełnienia):} W kroku 3 Ordynator uznaje, że pacjent wymaga dodatkowej diagnostyki lub uzupełnienia zaleceń -- cofa wypis z komentarzem, a pacjent pozostaje na oddziale.}
+		{\textbf{W1 (Próba wydruku niezatwierdzonego wypisu):} System blokuje wygenerowanie finalnego dokumentu wypisowego przed uzyskaniem podpisu/akceptacji Ordynatora.\\
+			\textbf{Warunki końcowe:} Pobyt pacjenta jest zakończony, dokumentacja wypisowa jest gotowa, a łóżko oczekuje na dezynfekcję.}
+		
+		\przypadekPU{PU-05}
+			{Dezynfekcja łóżka po wypisie i przywrócenie jego dostępności}
+			{Przeprowadzenie procedury sanitarnej po zwolnieniu łóżka przez pacjenta oraz przywrócenie łóżka do puli wolnych miejsc dla nowych pacjentów.}
+			{Sanitariusz}
+			{Pielęgniarka, Oddziałowa}
+			{Łóżko posiada status \textit{do dezynfekcji} (ustawiony przy wypisie pacjenta lub ręcznie przez Pielęgniarkę w ramach UC-11).}
+			{\begin{enumerate}
+				\item System wyświetla na terminalu Sanitariusza powiadomienie o oczekującej dezynfekcji ze wskazaniem oddziału, sali i numeru łóżka (US-SAN-05).
+				\item Sanitariusz wykonuje dezynfekcję stanowiska łóżkowego i odznacza w systemie zakończenie prac (UC-23).
+				\item System wysyła powiadomienie do Pielęgniarki o przygotowaniu łóżka (US-SAN-06).
+				\item Pielęgniarka weryfikuje stanowisko i zmienia status łóżka na \textit{wolne} (UC-11).
+			\end{enumerate}}
+			{\textbf{A1 (Zgłoszenie usterki łóżka podczas dezynfekcji):} W kroku 2 Sanitariusz zauważa uszkodzenie mechaniczne łóżka - zamiast zgłaszać gotowość, uruchamia zgłoszenie awarii (UC-24), a Oddziałowa wyłącza łóżko z użytku (UC-12).}
+			{\textbf{W1 (Brak potwierdzenia przez Pielęgniarkę):} Do momentu zatwierdzenia przez Pielęgniarkę (krok 4) łóżko pozostaje zablokowane dla nowych przyjęć.\\
+				\textbf{Warunki końcowe:} Łóżko posiada status \textit{wolne} i jest widoczne w puli miejsc do przyjęć dla Lekarzy oraz Dyrektora.}
+		
+		\przypadekPU{PU-06}
+			{Obsługa zlecenia transportu materiału do badań/pacjenta}
+			{Sprawne przekazanie i realizacja zlecenia transportowego między oddziałem a pracownią diagnostyczną lub laboratorium.}
+			{Sanitariusz}
+			{Pielęgniarka, Lekarz}
+			{Pielęgniarka odznaczyła pobranie materiału biologicznego (UC-19) lub Lekarz zlecił transport pacjenta na badanie.}
+			{\begin{enumerate}
+				\item System generuje zlecenie transportowe (UC-22) i umieszcza je na liście zadań Sanitariuszy.
+				\item Sanitariusz przyjmuje zlecenie i zmienia jego status na \textit{zamówiony/przyjęty do realizacji}.
+				\item Po odebraniu materiału lub pacjenta Sanitariusz zmienia status na \textit{w drodze}.
+				\item Po dostarczeniu do miejsca docelowego Sanitariusz odznacza status \textit{zrealizowany}.
+			\end{enumerate}}
+			{\textbf{A1 (Weryfikacja tożsamości pacjenta przed transportem):} Przy transporcie pacjenta Sanitariusz wyszukuje go w systemie (UC-13), aby potwierdzić numer sali, łóżka oraz imię i nazwisko przed przewozem.}
+			{\textbf{W1 (Brak dostępnych sanitariuszy / przekroczenie czasu reakcji):} Jeśli zlecenie ze statusem CITO nie zostanie podjęte w ciągu 5 minut, system podświetla je jako pilne na ekranie Oddziałowej.\\
+				\textbf{Warunki końcowe:} Zlecenie transportowe ma status \textit{zrealizowany} wraz ze znacznikiem czasu wykonania.}
+		
+		\newpage
+		\subsection{Dodatek B - Diagram przypadków użycia UML}
+		Na Rysunku \ref{fig:uml} przedstawiono diagram przypadków użycia UML systemu ZSZS opracowany podczas Laboratorium 1 \cite{lab1}, obrazujący powiązania między 6 aktorami (w tym relacje dziedziczenia dla Ordynatora i Oddziałowej) a 24 przypadkami użycia (od \textit{UC-01} do \textit{UC-24}.
+		
+		\begin{figure}[h!]
+			\centering
+			\includegraphics[width=0.92\textwidth]{schemat_UML_ZSZS.jpg}
+			\caption{Diagram przypadków użycia UML dla Zintegrowanego Systemu Zarządzania Szpitalem (ZSZS)}
+			\label{fig:uml}
+		\end{figure}
+		
+		\newpage
+		\subsection{Dodatek C - Macierz spójności}
+		Tabela \ref{tab:spojnosc} potwierdza spójność pomiędzy wymaganiami funkcjonalnymi z dokumentu SRS (od \textit{WF-001} do \textit{WF-010}), historiami użytkowników, przypadkami użycia na diagramie UML (\texttt{UC}) oraz szczegółowymi scenariuszami z Dodatku A (od \textit{PU-01} do \textit{PU-06}).
+		
+		\begin{longtable}{|p{3.8cm}|p{6.5cm}|p{3.4cm}|p{2.0cm}|}
+			\caption{Macierz spójności wymagań systemu ZSZS}
+			\label{tab:spojnosc}\\
+			\hline
+			\textbf{Wymaganie SRS} & \textbf{Powiązane User Stories (Lab 1)} & \textbf{UML (UC)} & \textbf{Scenariusz} \\
+			\hline
+			\endfirsthead
+			\hline
+			\textbf{Wymaganie SRS} & \textbf{Powiązane User Stories (Lab 1)} & \textbf{UML (UC)} & \textbf{Scenariusz} \\
+			\hline
+			\endhead
+			\textbf{WF-001} (Autoryzacja RBAC) & US-DYR-06, US-DYR-07, US-ORD-02, US-ODD-05 & UC-01, UC-02 & PU-01 \\
+			\hline
+			\textbf{WF-002} (Konta i struktura) & US-DYR-04, US-DYR-06, US-DYR-07 & UC-02, UC-03 & -- \\
+			\hline
+			\textbf{WF-003} (Ruch chorych i wypisy) & US-LEK-01, US-LEK-02, US-LEK-06, US-LEK-07, US-ORD-04, US-ORD-05, US-ORD-08 & UC-05, UC-08--10, UC-13 & PU-01, PU-04 \\
+			\hline
+			\textbf{WF-004} (Sale i stan łóżek) & US-ODD-06, US-ODD-07, US-ODD-10, US-PIE-05--07, US-SAN-05, US-SAN-06 & UC-11, UC-12, UC-23 & PU-01, PU-05 \\
+			\hline
+			\textbf{WF-005} (Karta i zlecenia) & US-LEK-01, US-LEK-04, US-ORD-07, US-PIE-02--04 & UC-14, UC-18 & PU-04 \\
+			\hline
+			\textbf{WF-006} (Diagnostyka i blok) & US-LEK-03, US-LEK-05, US-LEK-09, US-LEK-10, US-ORD-09, US-PIE-01, US-PIE-08 & UC-15--17, UC-19 & PU-02, PU-03 \\
+			\hline
+			\textbf{WF-007} (Harmonogramy pracy) & US-ORD-01, US-ORD-06, US-ODD-02, US-ODD-03, US-PIE-09, US-SAN-08 & UC-06, UC-07 & PU-02 \\
+			\hline
+			\textbf{WF-008} (Leki, krew i kuchnia) & US-LEK-08, US-ODD-04, US-ODD-08, US-ODD-09, US-PIE-10, US-SAN-09 & UC-20, UC-21 & -- \\
+			\hline
+			\textbf{WF-009} (Transport i awarie) & US-DYR-10, US-ORD-10, US-SAN-01--04, US-SAN-07, US-SAN-10 & UC-22--24 & PU-05, PU-06 \\
+			\hline
+			\textbf{WF-010} (Raporty i eksport PDF) & US-DYR-01--03, US-DYR-05, US-DYR-08, US-DYR-09, US-ORD-03 & UC-04 & -- \\
+			\hline
+		\end{longtable}
+		
+	%Bibliografia
+	\newpage
+	\begin{thebibliography}{9}
+		\bibitem{ieee29148}
+			ISO/IEC/IEEE 29148:2018, \textit{Systems and software engineering - Life cycle processes - Requirements engineering}, International Organization for Standardization, 2018.
+		
+		\bibitem{sommerville}
+			I. Sommerville, \textit{Inżynieria oprogramowania}, Wydawnictwo Naukowe PWN, Warszawa 2017.
+		
+		\bibitem{rodo}
+			Rozporządzenie Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. w sprawie ochrony osób fizycznych w związku z przetwarzaniem danych osobowych i w sprawie swobodnego przepływu takich danych (RODO), Dz.U. UE L 119.
+		
+		\bibitem{kri}
+			Rozporządzenie Rady Ministrów z dnia 21 maja 2024 r. w sprawie Krajowych Ram Interoperacyjności, minimalnych wymagań dla rejestrów publicznych i wymiany informacji w postaci elektronicznej oraz minimalnych wymagań dla systemów teleinformatycznych, Dz.U. 2024 poz. 773.
+		
+		\bibitem{ustawa_pacjent}
+			Ustawa z dnia 6 listopada 2008 r. o prawach pacjenta i Rzeczniku Praw Pacjenta, Dz.U. 2009 nr 52 poz. 417 z późn. zm.
+		
+		\bibitem{csioz}
+			Centrum Systemów Informacyjnych Ochrony Zdrowia (CSIOZ), \textit{Studium Wykonalności dla projektu: Elektroniczna Platforma Gromadzenia, Analizy i Udostępniania zasobów cyfrowych o Zdarzeniach Medycznych (P1)}, Warszawa.
+		
+		\bibitem{lab1}
+			Ł. Basista, S. Zdziebko, M. Rzyczniak, \textit{Analiza wymagań systemu informacyjnego - Zintegrowany System Zarządzania Szpitalem (ZSZS)}, Politechnika Krakowska, Kraków, listopad 2026.
+		
+		\bibitem{proj1}
+			Ł. Basista, S. Zdziebko, M. Rzyczniak, \textit{Element Studium Wykonywalności Projektu - Zintegrowany System Zarządzania Szpitalem (ZSZS)}, Politechnika Krakowska, Kraków, listopad 2026.
+	\end{thebibliography}
+	
+	
+	%ROZDZIAŁ 6: Indeks
+	\newpage
+	\addcontentsline{toc}{section}{Indeks}
+	\printindex
+\end{document}
