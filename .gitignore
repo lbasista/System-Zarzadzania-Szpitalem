@@ -9,4 +9,7 @@ cat << 'EOF' > .gitignore
 *.fls
 *.fdb_latexmk
 *.syntex.gz
+node_modules/
+.env
+dist/
 EOF

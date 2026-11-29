@@ -1,0 +1,123 @@
+:root {
+    --bg-main: #3d89c9;
+    --bg-panel: #e9f2f9;
+    --primary: #3d89c9;
+    --primary-hover: #2e6fa6;
+    --text-main: #2d2d29;
+    --text-muted: #5c666e;
+    --border-color: #b8cede;
+
+    --pastel-green: #d8eedb;
+    --pastel-red: #f5d5d8;
+    --pastel-yellow: #faf0ca;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family:
+        "Sagoe UI",
+        system-ui,
+        -apple-system,
+        sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+button {
+    background-color: var(--primary);
+    color: var(--bg-panel);
+    border: 1px solid var(--primary-hover);
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: var(--primary-hover);
+}
+
+input,
+select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-panel);
+    color: var(--text-main);
+    font-size: 14px;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+.panel {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    padding: 24px;
+}
+
+.app-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.top-bar {
+    display: grid;
+    grid-template-columns: 260px 1fr 280px;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    background-color: var(--bg-panel);
+    border-bottom: 2px solid var(--primary);
+}
+
+.top-bar select {
+    width: auto;
+    min-width: 240px;
+}
+
+.search-box {
+    max-width: 400px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: 260px 1fr 280px;
+    flex: 1;
+    overflow: hidden;
+}
+
+.column {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
+    overflow: hidden;
+}
+
+.column:last-child {
+    border-right: none;
+}
+
+.column-center {
+    background-color: var(--bg-panel);
+}
+
+.card {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    padding: 12px;
+    margin-bottom: 10px;
+}
