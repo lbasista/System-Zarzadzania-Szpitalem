@@ -1,4 +1,12 @@
+import { useState } from "react";
+import LoginScreen from "./components/LoginScreen";
+
 export default function App() {
+    const [currentUser, setCurrentUser] = useState(null);
+    if (!currentUser) {
+        return <LoginScreen onLogin={setCurrentUser} />;
+    }
+
     return (
         <div className="app-layout">
             <header className="top-bar">
@@ -15,10 +23,18 @@ export default function App() {
                 </div>
 
                 <div style={{ textAlign: "right" }}>
-                    <strong> Jan Kowalski</strong>
+                    <strong>
+                        {currentUser.imie} {currentUser.nazwisko}
+                    </strong>
                     <br />
                     <small style={{ color: "var(--text-muted)" }}>
-                        Lekarz | Wyloguj
+                        {currentUser.rola} |{" "}
+                        <a
+                            className="logoutBtn"
+                            onClick={(e) => setCurrentUser(null)}
+                        >
+                            Wyloguj
+                        </a>
                     </small>
                 </div>
             </header>

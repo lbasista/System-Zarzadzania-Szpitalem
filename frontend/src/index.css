@@ -45,6 +45,30 @@ button:hover {
     background-color: var(--primary-hover);
 }
 
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 80%;
+    max-width: 360px;
+    padding: 24px;
+    background: var(--bg-panel);
+    border-radius: 8px;
+    text-align: center;
+}
+
+.logoutBtn:hover {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 input,
 select {
     width: 100%;
