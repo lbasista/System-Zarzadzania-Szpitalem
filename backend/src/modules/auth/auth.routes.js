@@ -1,6 +1,6 @@
 import { Router } from "express";
 import bcrypt from "bcrypt";
-import { pool } from "../../config/database.js";
+import { znajdzPracownikaPoEmailu } from "./auth.repository.js";
 import { generujToken } from "../../utils/jwt.js";
 
 const router = Router();
@@ -9,11 +9,7 @@ router.post("/login", async (req, res) => {
     const { email, haslo } = req.body;
 
     try {
-        const wynik = await pool.query(
-            "select id, email, haslo_hash, rola, aktywny FROM pracownik WHERE email = $1",
-            [email],
-        );
-        const pracownik = wynik.rows[0];
+        const pracownik = await znajdzPracownikaPoEmailu(email);
 
         //brak pracownika lub zablokowany
         if (!pracownik || !pracownik.aktywny)
