@@ -1,10 +1,10 @@
 import { Router } from "express";
-import loginRouter from "./login.js";
+import authRouter from "../modules/auth/auth.routes.js";
 import healthRouter from "./health.routes.js";
 
 const router = Router();
 
-router.use("/auth", loginRouter);
+router.use("/auth", authRouter);
 router.use("/health", healthRouter);
 
 export default router;
