@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
-import { pool } from "./db";
+import { pool } from "./db.js";
 import loginRouter from "./routes/login.js";
 
 const app = express();
