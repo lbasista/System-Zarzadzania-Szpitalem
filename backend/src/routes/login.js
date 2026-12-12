@@ -1,7 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcrypt";
 import { pool } from "../config/database.js";
-import { generujToken } from "../auth.js";
+import { generujToken } from "../utils/jwt.js";
 
 const router = Router();
 

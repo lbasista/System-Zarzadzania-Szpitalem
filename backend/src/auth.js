@@ -1,13 +1,4 @@
-import jwt from "jsonwebtoken";
-
-export function generujToken(pracownik) {
-    const dane = {
-        id: pracownik.id,
-        rola: pracownik.rola,
-    };
-    //Token ważny 10 minut
-    return jwt.sign(dane, process.env.JWT_SECRET, { expiresIn: "10m" });
-}
+import { weryfikujToken } from "./utils/jwt.js";
 
 export function wymagajLogowania(req, res, next) {
     const naglowek = req.headers["authorization"];
@@ -18,7 +9,7 @@ export function wymagajLogowania(req, res, next) {
     const token = naglowek.split(" ")[1];
 
     try {
-        const zdekodowane = jwt.verify(token, process.env.JWT_SECRET);
+        const zdekodowane = weryfikujToken(token);
         req.uzytkownik = zdekodowane;
 
         next();
