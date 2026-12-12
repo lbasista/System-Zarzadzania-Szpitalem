@@ -1,7 +1,5 @@
 import { Router } from "express";
-import bcrypt from "bcrypt";
-import { znajdzPracownikaPoEmailu } from "./auth.repository.js";
-import { generujToken } from "../../utils/jwt.js";
+import { zalogujPracownika } from "./auth.service.js";
 
 const router = Router();
 
@@ -9,27 +7,14 @@ router.post("/login", async (req, res) => {
     const { email, haslo } = req.body;
 
     try {
-        const pracownik = await znajdzPracownikaPoEmailu(email);
+        const wynik = await zalogujPracownika(email, haslo);
 
-        //brak pracownika lub zablokowany
-        if (!pracownik || !pracownik.aktywny)
+        if (!wynik)
             return res
                 .status(401)
                 .json({ blad: "Nieprawidlowy email lub haslo" });
 
-        const czyHasloPoprawne = await bcrypt.compare(
-            haslo,
-            pracownik.haslo_hash,
-        );
-
-        if (!czyHasloPoprawne)
-            return res
-                .status(401)
-                .json({ blad: "Nieprawidlowy email lub haslo" });
-
-        //Wszystko się zgadza
-        const token = generujToken(pracownik);
-        res.json({ token, rola: pracownik.rola });
+        res.json(wynik);
     } catch (err) {
         res.status(500).json({ blad: "Blad serwera podczas logowania" });
     }
