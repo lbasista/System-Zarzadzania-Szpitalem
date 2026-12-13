@@ -43,23 +43,23 @@ INSERT INTO lozko (id, numer, status, sala_id) VALUES
 (11, '1', 'Zajete', 6), (12, '2', 'Wolne', 6),
 (13, '1', 'Wylaczone', 7), (14, '2', 'Wylaczone', 7);
 
--- Dane tabeli pracownik
+-- Dane tabeli pracownik (tylko demo; haslo testowe: haslo123)
 INSERT INTO pracownik (id, imie, nazwisko, email, haslo_hash, aktywny, rola, nr_pwz, oddzial_id) VALUES
-(1, 'Adam', 'Demo', 'dyrektor@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$MYa++d1+czSJbbbuUMzm6Q$FP5k3a8DILTwI2aodAZOpAn3pYUze5ABvs+eNQ9onfY', true, 'Dyrektor', NULL, 1),
-(2, 'Anna', 'Demo', 'lekarz1@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$mKrpCRizQsEa+46xzzv2mQ$XiGGIHLfILTO7riRc97paNvPqGxKw9My+FtPqYkUPkg', true, 'Lekarz', 'DEMO-PWZ-02', 1),
-(3, 'Piotr', 'Demo', 'ordynator1@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$jU+YiKlcVp15y301yUC9Bw$yGnQf5qDI923Ko/Cy1r0gAx/GBYloxX8ToaPzBWPZgM', true, 'Ordynator', 'DEMO-PWZ-03', 1),
-(4, 'Maria', 'Demo', 'pielegniarka1@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$JrzMAEzCUTEbEppgICg9UQ$x0ZyQantFO3LYGj4xRG7l25C7wGVzB+9sy54+nVNiXg', true, 'Pielegniarka', NULL, 1),
-(5, 'Ewa', 'Demo', 'oddzialowa1@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$vpSBcy+0jRLI7+BPK1ulkg$JWb+M9/iYBwHsfQE281dwY9HCTLPxV5yMMtahguGyEw', true, 'Oddzialowa', NULL, 2),
-(6, 'Jan', 'Demo', 'sanitariusz1@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$KjhgapEoqbq6fp0rURALmQ$L5a9PQRf5BtV0VLAeHj/VhjUdXTSyNLGKeYczhDycfQ', true, 'Sanitariusz', NULL, 1),
-(7, 'Tomasz', 'Demo', 'lekarz2@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$H2u5Z2+W9Nds/IdY45nkOA$/tmZBPaNH1qtJlZwrRtMeHtzHb87SUMvIkjsAXrO+gU', true, 'Lekarz', 'DEMO-PWZ-07', 2),
-(8, 'Zofia', 'Demo', 'ordynator2@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$SpyxLI8VNpe49pUWe738/A$dtpAOIOY8HrvUa2pHXduPpnVNywaq8+8b95vytkk+PI', true, 'Ordynator', 'DEMO-PWZ-08', 2),
-(9, 'Ola', 'Demo', 'pielegniarka2@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$odj29//FMfj5lEuiDFX0fA$svQUQMwnEtepsBSIYZDMt7Ht5gZTx1lkpheZa3daJww', true, 'Pielegniarka', NULL, 2),
-(10, 'Pawel', 'Demo', 'sanitariusz2@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$sE/OttdYSPIKp39lHFBrow$RJWxZx4MUEoDDKM1TMYnvYakK5iBJznamWlqetd9kuQ', false, 'Sanitariusz', NULL, 2),
-(11, 'Katarzyna', 'Demo', 'lekarz3@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$FXGLvWFHJIIkCEwhos9xZw$ByCmd3nP17PCx4ODK/paefkaVskwVoCgvUoH7OhciE8', true, 'Lekarz', 'DEMO-PWZ-11', 3),
-(12, 'Marek', 'Demo', 'ordynator3@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$8naeQVeaBSgRXODrgf53zw$1W4qYz5WORistsN0tzDAQZIToBvkZynp+OZLJTOfYAo', true, 'Ordynator', 'DEMO-PWZ-12', 3),
-(13, 'Iga', 'Demo', 'pielegniarka3@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$h6H/XQsYupkxQhtqep0C/g$w4pqoIj26SeJy72c038KmVcedmpbI4f343yM+hMXx5M', true, 'Pielegniarka', NULL, 3),
-(14, 'Robert', 'Demo', 'sanitariusz3@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$zz8xDkrRsAfovl28F+46jA$E04yVCFiZTc6GAWxtzoPwcntD7SmgkDt5CX23JSkG50', true, 'Sanitariusz', NULL, 3),
-(15, 'Natalia', 'Demo', 'oddzialowa2@zszs.pl', '$argon2id$v=19$m=65536,t=3,p=4$0cLgm8rtOR6cvoyLbWsWrQ$cjsIBQVjlhi0K4sun9cs0id5qTuqnLdVZV7HtIc5Kt4', true, 'Oddzialowa', NULL, 3);
+(1, 'Adam', 'Demo', 'dyrektor@zszs.pl', '$2b$12$/FjbxNtve9dYvrrsuI5chuU8BQIlAuVjbKJHg8DLsJV0uWrKLv1ay', true, 'Dyrektor', NULL, 1),
+(2, 'Anna', 'Demo', 'lekarz1@zszs.pl', '$2b$12$9J42D6cWrJaswTsm15ih2uS1pESwHNkD/ul/ge7TWjCqWbWC9NqMi', true, 'Lekarz', 'DEMO-PWZ-02', 1),
+(3, 'Piotr', 'Demo', 'ordynator1@zszs.pl', '$2b$12$sek4HtInucaLNTe3pwNU/etWgvXIj9ib4baQTjyi5nPRObKr46jA6', true, 'Ordynator', 'DEMO-PWZ-03', 1),
+(4, 'Maria', 'Demo', 'pielegniarka1@zszs.pl', '$2b$12$4PsNjRtx0aFh5J7k5tXVnO1eALtmO8mw1FWSDg1bhokvQYZbvOb46', true, 'Pielegniarka', NULL, 1),
+(5, 'Ewa', 'Demo', 'oddzialowa1@zszs.pl', '$2b$12$7eoUNzGsgSeop.YZ37cIK.4yryX8pb1W2H/HM6FP14i9PQMBpQCoa', true, 'Oddzialowa', NULL, 2),
+(6, 'Jan', 'Demo', 'sanitariusz1@zszs.pl', '$2b$12$YOSr/wMIcXQ0jklFPvieCezRIViqv1ZBda3qOym8QY8hKvJqIT7W6', true, 'Sanitariusz', NULL, 1),
+(7, 'Tomasz', 'Demo', 'lekarz2@zszs.pl', '$2b$12$MHChidfgvLNeo685BAXF2.MjpSiqBjCndprEktVfjJhGvp8QC5UJO', true, 'Lekarz', 'DEMO-PWZ-07', 2),
+(8, 'Zofia', 'Demo', 'ordynator2@zszs.pl', '$2b$12$Hmk2aKKEDk/4xX3zGGb6Ce1w4FzThFaA5zEEZK2T2.kIEP0lgj30C', true, 'Ordynator', 'DEMO-PWZ-08', 2),
+(9, 'Ola', 'Demo', 'pielegniarka2@zszs.pl', '$2b$12$yizE.KsOPscbBlSvG3AGieOtJs2KhND/zoqtzon1wJfRAztqlxsZa', true, 'Pielegniarka', NULL, 2),
+(10, 'Pawel', 'Demo', 'sanitariusz2@zszs.pl', '$2b$12$ulUXDnrT4P9r6vVVJFtkp.0NCVXCV3w.5V4TKZ60mvqXGOFCgH4iC', false, 'Sanitariusz', NULL, 2),
+(11, 'Katarzyna', 'Demo', 'lekarz3@zszs.pl', '$2b$12$eXVmUEAToLdlHHiody6yE.bEfmGYVyYZMSF44h9ays9ZGYzKsuYzO', true, 'Lekarz', 'DEMO-PWZ-11', 3),
+(12, 'Marek', 'Demo', 'ordynator3@zszs.pl', '$2b$12$9KU9xQVdXDuGSRumdhr5e.lZLX53..r0sB/LElYMXnrbACbsdnVNq', true, 'Ordynator', 'DEMO-PWZ-12', 3),
+(13, 'Iga', 'Demo', 'pielegniarka3@zszs.pl', '$2b$12$NxKgyYzILfJDjLZQxXoqFOzkEmsz6L4YSwKSKhyXxTqL5VEQooi7y', true, 'Pielegniarka', NULL, 3),
+(14, 'Robert', 'Demo', 'sanitariusz3@zszs.pl', '$2b$12$MLAJV2QwCmOcQUFLm9U2ru4YVlHA/XRHr4OrSZfOKGlsxLT9aGHc.', true, 'Sanitariusz', NULL, 3),
+(15, 'Natalia', 'Demo', 'oddzialowa2@zszs.pl', '$2b$12$if8WuUm7vg4p7jPH5XtSEeWMSx7uXKwn0UWK9HgOPqiRqYRuVVSnm', true, 'Oddzialowa', NULL, 3);
 
 -- Dane tabeli pacjent
 INSERT INTO pacjent (id, pesel, imie, nazwisko, dieta) VALUES

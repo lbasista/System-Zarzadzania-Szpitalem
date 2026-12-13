@@ -15,5 +15,8 @@ export function obsluzBlad(err, req, res, next) {
     if (err.type === "entity.too.large")
         return res.status(413).json({ blad: "Zbyt duze zadanie" });
 
+    if (err.type === "charset.unsupported" || err.type === "encoding.unsupported")
+        return res.status(415).json({ blad: "Nieobslugiwane kodowanie danych" });
+
     return res.status(500).json({ blad: "Blad serwera" });
 }
