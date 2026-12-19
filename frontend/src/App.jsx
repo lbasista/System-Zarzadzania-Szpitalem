@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import LoginScreen from "./components/LoginScreen";
+import DepartmentsView from "./components/DepartmentsView.jsx";
+import { useDepartments } from "./hooks/useDepartments.js";
 import { pobierzProfil, wyloguj } from "./api/auth.js";
 import {
     LayoutDashboard,
@@ -25,7 +27,6 @@ export default function App() {
     const [session, setSession] = useState(null);
     const [message, setMessage] = useState("");
     const [logoutPending, setLogoutPending] = useState(false);
-    const [activeTab, setActiveTab] = useState("pulpit");
     const token = session?.token;
     const currentUser = session?.user;
 
@@ -127,6 +128,11 @@ export default function App() {
         }
     };
 
+    const handleSessionExpired = useCallback(() => {
+        setSession(stara => stara?.token === token ? null : stara);
+        setMessage("Sesja wygasła lub została unieważniona. Zaloguj się ponownie.");
+    }, [token]);
+
     if (!currentUser) {
         return (
             <LoginScreen
@@ -137,6 +143,21 @@ export default function App() {
         );
     }
 
+    return (
+        <HospitalWorkspace
+            key={JSON.stringify([token, currentUser.rola, currentUser.oddzial_id])}
+            token={token}
+            currentUser={currentUser}
+            handleLogout={handleLogout}
+            onSessionExpired={handleSessionExpired}
+        />
+    );
+}
+
+function HospitalWorkspace({ token, currentUser, handleLogout, onSessionExpired }) {
+    const [activeTab, setActiveTab] = useState("pulpit");
+    const oddzialy = useDepartments(token, currentUser, onSessionExpired);
+
     const inicjaly =
         `${currentUser.imie?.[0] || ""}${currentUser.nazwisko?.[0] || ""}`.toUpperCase();
 
@@ -146,7 +167,7 @@ export default function App() {
         { id: "lozka", nazwa: "Sale i łóżka", ikona: BedSingle },
         { id: "oddzialy", nazwa: "Oddziały", ikona: Building2 },
         { id: "pracownicy", nazwa: "Pracownicy", ikona: UserCog },
-    ];
+    ].filter(z => z.id !== "oddzialy" || oddzialy.dostep);
 
     const aktywnaNazwa =
         zakladki.find((z) => z.id == activeTab)?.nazwa || "Pulpit";
@@ -193,19 +214,34 @@ export default function App() {
                 <header className="top-bar">
                     <div className="top-bar-left">
                         <strong>ZSZS</strong>
-                        <select aria-label="Wybór oddziału">
-                            <option>Chirurgia</option>
-                            <option>Choroby wewnętrzne</option>
-                            <option>Ortopedia</option>
-                        </select>
+                        {oddzialy.dostep && (
+                            <select
+                                aria-label="Wybór oddziału"
+                                value={oddzialy.wybrany ? String(oddzialy.wybrany.id) : ""}
+                                disabled={oddzialy.trwa || !!oddzialy.blad || !oddzialy.lista.length || oddzialy.zapis.trwa}
+                                onChange={e => oddzialy.wybierz(e.target.value)}
+                            >
+                                {!oddzialy.lista.length && (
+                                    <option value="">
+                                        {oddzialy.trwa ? "Pobieranie oddziałów..." :
+                                            oddzialy.blad ? "Błąd pobierania oddziałów" : "Brak oddziałów"}
+                                    </option>
+                                )}
+                                {oddzialy.lista.map(oddzial => (
+                                    <option key={oddzial.id} value={String(oddzial.id)}>{oddzial.nazwa}</option>
+                                ))}
+                            </select>
+                        )}
                     </div>
 
-                    <div className="top-bar-right">
-                        <div className="search-box">
-                            <input type="text" placeholder="Szukaj pacjenta" />
+                    {activeTab !== "oddzialy" && (
+                        <div className="top-bar-right">
+                            <div className="search-box">
+                                <input type="text" placeholder="Szukaj pacjenta" />
+                            </div>
+                            <button type="button">Nowy</button>
                         </div>
-                        <button type="button">Nowy</button>
-                    </div>
+                    )}
                 </header>
 
                 <main className="workspace">
@@ -220,31 +256,40 @@ export default function App() {
                         </span>
                     </div>
 
-                    <div className="dashboard-grid">
-                        <section className="box">
-                            <h3>Lista</h3>
-                            <p
-                                style={{
-                                    color: "var(--text-muted)",
-                                    marginTop: "8px",
-                                }}
-                            >
-                                Szczegóły: {aktywnaNazwa}
-                            </p>
-                        </section>
+                    {activeTab === "oddzialy" ? (
+                        <DepartmentsView
+                            token={token}
+                            user={currentUser}
+                            dane={oddzialy}
+                            onSessionExpired={onSessionExpired}
+                        />
+                    ) : (
+                        <div className="dashboard-grid">
+                            <section className="box">
+                                <h3>Lista</h3>
+                                <p
+                                    style={{
+                                        color: "var(--text-muted)",
+                                        marginTop: "8px",
+                                    }}
+                                >
+                                    Szczegóły: {aktywnaNazwa}
+                                </p>
+                            </section>
 
-                        <aside className="box">
-                            <h3>Podsumowanie oddziału</h3>
-                            <p
-                                style={{
-                                    color: "var(--text-muted)",
-                                    marginTop: "8px",
-                                }}
-                            >
-                                Status łóżek i powiadomienia
-                            </p>
-                        </aside>
-                    </div>
+                            <aside className="box">
+                                <h3>Podsumowanie oddziału</h3>
+                                <p
+                                    style={{
+                                        color: "var(--text-muted)",
+                                        marginTop: "8px",
+                                    }}
+                                >
+                                    Status łóżek i powiadomienia
+                                </p>
+                            </aside>
+                        </div>
+                    )}
                 </main>
             </main>
         </div>
