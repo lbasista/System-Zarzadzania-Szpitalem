@@ -1,16 +1,31 @@
 import { useEffect, useState } from "react";
 import LoginScreen from "./components/LoginScreen";
 import { pobierzProfil, wyloguj } from "./api/auth.js";
+import {
+    LayoutDashboard,
+    Users,
+    Building2,
+    UserCog,
+    BedSingle,
+    LogOut,
+} from "lucide-react";
 
 const CZAS_BEZCZYNNOSCI = 10 * 60 * 1000;
 const ODSTEP_WERYFIKACJI = 30 * 1000;
 const MAKSYMALNY_CZAS_SESJI = 12 * 60 * 60 * 1000;
-const ZDARZENIA_AKTYWNOSCI = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"];
+const ZDARZENIA_AKTYWNOSCI = [
+    "pointerdown",
+    "pointermove",
+    "keydown",
+    "wheel",
+    "touchstart",
+];
 
 export default function App() {
     const [session, setSession] = useState(null);
     const [message, setMessage] = useState("");
     const [logoutPending, setLogoutPending] = useState(false);
+    const [activeTab, setActiveTab] = useState("pulpit");
     const token = session?.token;
     const currentUser = session?.user;
 
@@ -26,16 +41,20 @@ export default function App() {
 
         const wygasla = () => {
             const teraz = Date.now();
-            return teraz - ostatniaAktywnosc >= CZAS_BEZCZYNNOSCI ||
+            return (
+                teraz - ostatniaAktywnosc >= CZAS_BEZCZYNNOSCI ||
                 teraz - ostatniKontakt >= CZAS_BEZCZYNNOSCI ||
-                teraz - poczatek >= MAKSYMALNY_CZAS_SESJI;
+                teraz - poczatek >= MAKSYMALNY_CZAS_SESJI
+            );
         };
 
         const zakonczSesje = () => {
             if (!aktywny) return;
             aktywny = false;
             setSession(null);
-            setMessage("Sesja wygasła lub została unieważniona. Zaloguj się ponownie.");
+            setMessage(
+                "Sesja wygasła lub została unieważniona. Zaloguj się ponownie.",
+            );
         };
 
         const kontrolujCzas = () => {
@@ -50,7 +69,8 @@ export default function App() {
             }
             const teraz = Date.now();
             ostatniaAktywnosc = teraz;
-            if (trwaWeryfikacja || teraz - ostatniaProba < ODSTEP_WERYFIKACJI) return;
+            if (trwaWeryfikacja || teraz - ostatniaProba < ODSTEP_WERYFIKACJI)
+                return;
 
             ostatniaProba = teraz;
             trwaWeryfikacja = true;
@@ -58,7 +78,9 @@ export default function App() {
                 const user = await pobierzProfil(token);
                 if (!aktywny) return;
                 ostatniKontakt = teraz;
-                setSession(stara => stara?.token === token ? { token, user } : stara);
+                setSession((stara) =>
+                    stara?.token === token ? { token, user } : stara,
+                );
             } catch (err) {
                 if (err.status === 401) zakonczSesje();
             } finally {
@@ -67,7 +89,7 @@ export default function App() {
         };
 
         const timer = window.setInterval(kontrolujCzas, 1000);
-        ZDARZENIA_AKTYWNOSCI.forEach(zdarzenie => {
+        ZDARZENIA_AKTYWNOSCI.forEach((zdarzenie) => {
             window.addEventListener(zdarzenie, aktywnosc, { passive: true });
         });
         window.addEventListener("focus", kontrolujCzas);
@@ -76,7 +98,9 @@ export default function App() {
         return () => {
             aktywny = false;
             window.clearInterval(timer);
-            ZDARZENIA_AKTYWNOSCI.forEach(zdarzenie => window.removeEventListener(zdarzenie, aktywnosc));
+            ZDARZENIA_AKTYWNOSCI.forEach((zdarzenie) =>
+                window.removeEventListener(zdarzenie, aktywnosc),
+            );
             window.removeEventListener("focus", kontrolujCzas);
             document.removeEventListener("visibilitychange", kontrolujCzas);
         };
@@ -95,85 +119,133 @@ export default function App() {
             await wyloguj(token);
             setMessage("");
         } catch {
-            setMessage("Wylogowano lokalnie. Nie udało się potwierdzić zakończenia sesji na serwerze.");
+            setMessage(
+                "Wylogowano lokalnie. Nie udało się potwierdzić zakończenia sesji na serwerze.",
+            );
         } finally {
             setLogoutPending(false);
         }
     };
 
     if (!currentUser) {
-        return <LoginScreen onLogin={handleLogin} message={message} blocked={logoutPending} />;
+        return (
+            <LoginScreen
+                onLogin={handleLogin}
+                message={message}
+                blocked={logoutPending}
+            />
+        );
     }
 
+    const inicjaly =
+        `${currentUser.imie?.[0] || ""}${currentUser.nazwisko?.[0] || ""}`.toUpperCase();
+
+    const zakladki = [
+        { id: "pulpit", nazwa: "Pulpit", ikona: LayoutDashboard },
+        { id: "pacjenci", nazwa: "Pacjenci", ikona: Users },
+        { id: "lozka", nazwa: "Sale i łóżka", ikona: BedSingle },
+        { id: "oddzialy", nazwa: "Oddziały", ikona: Building2 },
+        { id: "pracownicy", nazwa: "Pracownicy", ikona: UserCog },
+    ];
+
+    const aktywnaNazwa =
+        zakladki.find((z) => z.id == activeTab)?.nazwa || "Pulpit";
+
     return (
-        <div className="app-layout">
-            <header className="top-bar">
-                <div>
-                    <select aria-label="Wybór oddziału">
-                        <option>Oddział Gastroenerologiczny</option>
-                        <option>Klinika Kardiologii</option>
-                        <option>SOR</option>
-                    </select>
-                </div>
+        <div className="app-shell">
+            <aside className="sidebar">
+                <div className="sidebar-logo">ZSZS</div>
 
-                <div className="search-box">
-                    <input type="text" placeholder="Szukaj pacjenta" />
-                </div>
-
-                <div style={{ textAlign: "right" }}>
-                    <strong>
-                        {currentUser.imie} {currentUser.nazwisko}
-                    </strong>
-                    <br />
-                    <small style={{ color: "var(--text-muted)" }}>
-                        {currentUser.rola} |{" "}
-                        <a
-                            className="logoutBtn"
-                            href="#logout"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                void handleLogout();
-                            }}
+                <nav className="sidebar-nav">
+                    {zakladki.map(({ id, nazwa, ikona: Ikona }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            className={`nav-item ${activeTab == id ? "active" : ""}`}
+                            data-tooltip={nazwa}
+                            aria-label={nazwa}
+                            onClick={() => setActiveTab(id)}
                         >
-                            Wyloguj
-                        </a>
-                    </small>
+                            <Ikona size={20} />
+                        </button>
+                    ))}
+                </nav>
+
+                <div className="sidebar-footer">
+                    <div
+                        className="avatar-badge"
+                        data-tooltip={`${currentUser.imie} ${currentUser.nazwisko} (${currentUser.rola})`}
+                    >
+                        {inicjaly}
+                    </div>
+                    <button
+                        type="button"
+                        className="nav-item"
+                        data-tooltip="Wyloguj"
+                        onClick={() => void handleLogout()}
+                    >
+                        <LogOut size={18} />
+                    </button>
                 </div>
-            </header>
+            </aside>
 
-            <main className="main-grid">
-                <aside className="column">
-                    <h3 style={{ marginBottom: "12px" }}>Pacjenci</h3>
-                    <div className="card">Pacjent 1</div>
-                    <div className="card">Pacjent 2</div>
-                    <div className="card">Pacjent 3</div>
-                </aside>
+            <main className="main-area">
+                <header className="top-bar">
+                    <div className="top-bar-left">
+                        <strong>ZSZS</strong>
+                        <select aria-label="Wybór oddziału">
+                            <option>Chirurgia</option>
+                            <option>Choroby wewnętrzne</option>
+                            <option>Ortopedia</option>
+                        </select>
+                    </div>
 
-                <section className="column column-center">
-                    <h2 style={{ marginBottom: "12px" }}>Szczegóły pacjenta</h2>
-                    <p>Wybierz pacjenta z listy po lewej stronie</p>
-                </section>
+                    <div className="top-bar-right">
+                        <div className="search-box">
+                            <input type="text" placeholder="Szukaj pacjenta" />
+                        </div>
+                        <button type="button">Nowy</button>
+                    </div>
+                </header>
 
-                <aside className="column">
-                    <div className="card">
-                        <h4>Kalendarz</h4>
-                        <p style={{ color: "var(--text-muted)" }}>
-                            29 listopada 2026
-                        </p>
+                <main className="workspace">
+                    <div className="workspace-header">
+                        <h2>{aktywnaNazwa}</h2>
+                        <span style={{ color: "var(--text-muted)" }}>
+                            Zalogowano jako{" "}
+                            <strong>
+                                {currentUser.imie} {currentUser.nazwisko}
+                            </strong>{" "}
+                            ({currentUser.rola})
+                        </span>
                     </div>
-                    <div className="card">
-                        <h4>Zbliżające się wydarzenia</h4>
-                        <p style={{ color: "var(--text-muted)" }}>
-                            Brak zaplanowanych zdarzeń
-                        </p>
+
+                    <div className="dashboard-grid">
+                        <section className="box">
+                            <h3>Lista</h3>
+                            <p
+                                style={{
+                                    color: "var(--text-muted)",
+                                    marginTop: "8px",
+                                }}
+                            >
+                                Szczegóły: {aktywnaNazwa}
+                            </p>
+                        </section>
+
+                        <aside className="box">
+                            <h3>Podsumowanie oddziału</h3>
+                            <p
+                                style={{
+                                    color: "var(--text-muted)",
+                                    marginTop: "8px",
+                                }}
+                            >
+                                Status łóżek i powiadomienia
+                            </p>
+                        </aside>
                     </div>
-                    <div className="card">
-                        <h4>Powiadomienia</h4>
-                        <p style={{ color: "var(--text-muted)" }}>
-                            Brak nowych powiadomień
-                        </p>
-                    </div>
-                </aside>
+                </main>
             </main>
         </div>
     );
