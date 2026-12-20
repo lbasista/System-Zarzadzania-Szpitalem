@@ -5,6 +5,7 @@ import employeesRouter from "../modules/employees/employees.routes.js";
 import roomsRouter from "../modules/rooms/rooms.routes.js";
 import bedsRouter from "../modules/beds/beds.routes.js";
 import patientsRouter from "../modules/patients/patients.routes.js";
+import admissionsRouter from "../modules/admissions/admissions.routes.js";
 import healthRouter from "./health.routes.js";
 
 const router = Router();
@@ -15,6 +16,7 @@ router.use("/employees", employeesRouter);
 router.use("/rooms", roomsRouter);
 router.use("/beds", bedsRouter);
 router.use("/patients", patientsRouter);
+router.use("/admissions", admissionsRouter);
 router.use("/health", healthRouter);
 
 export default router;
