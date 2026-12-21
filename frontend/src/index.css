@@ -361,3 +361,15 @@ select:focus {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.department-table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.department-table tbody tr:hover {
+    background-color: var(--primary-hover);
+}
+
+.department-table tbody tr:hover td:first-child {
+    color: var(--border-color);
+}
