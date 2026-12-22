@@ -9,8 +9,17 @@ export default function EmployeesView({
 }) {
     const [lista, setLista] = useState([]);
     const [wybrany, setWybrany] = useState(null);
-    const [ladowanie, setLadowanie] = useState(null);
+    const [ladowanie, setLadowanie] = useState(true);
     const [blad, setBlad] = useState(null);
+    const [szukaj, setSzukaj] = useState("");
+
+    const fraza = szukaj.trim().toLowerCase();
+    const przefiltrowani = lista.filter((p) => {
+        const pelnaRola = (NAZWY_ROL[p.rola] || p.rola).toLowerCase();
+        const tekst =
+            `${p.imie} ${p.nazwisko} ${p.login} ${p.email} ${pelnaRola}`.toLowerCase();
+        return tekst.includes(fraza);
+    });
 
     async function pobierz() {
         setLadowanie(true);
@@ -44,6 +53,13 @@ export default function EmployeesView({
                         </button>
                     </div>
                 </div>
+                <input
+                    type="text"
+                    placeholder="Szukaj pracownika"
+                    value={szukaj}
+                    onChange={(e) => setSzukaj(e.target.value)}
+                    style={{ width: "100%", marginBottom: "10px" }}
+                />
 
                 {ladowanie && (
                     <p>Wczytywanie listy pracowników, proszę czekać...</p>
@@ -60,7 +76,14 @@ export default function EmployeesView({
                             </tr>
                         </thead>
                         <tbody>
-                            {lista.map((p) => (
+                            {przefiltrowani.length === 0 && (
+                                <tr>
+                                    <td colSpan={3}>
+                                        Brak wyników wyszukiwania
+                                    </td>
+                                </tr>
+                            )}
+                            {przefiltrowani.map((p) => (
                                 <tr
                                     key={p.id}
                                     onClick={() => setWybrany(p)}
