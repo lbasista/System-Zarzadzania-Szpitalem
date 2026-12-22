@@ -304,6 +304,7 @@ function HospitalWorkspace({
                     ) : activeTab === "pracownicy" ? (
                         <EmployeesView
                             token={token}
+                            oddzialyLista={oddzialy.lista}
                             onSessionExpired={onSessionExpired}
                         />
                     ) : (

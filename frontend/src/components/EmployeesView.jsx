@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
-import { pobierzPracownikow } from "../api/employees";
+import { pobierzPracownikow, NAZWY_ROL } from "../api/employees";
+import EmployeeForm from "./EmployeeForm";
 
-export default function EmployeesView({ token, onSessionExpired }) {
+export default function EmployeesView({
+    token,
+    oddzialyLista,
+    onSessionExpired,
+}) {
     const [lista, setLista] = useState([]);
     const [wybrany, setWybrany] = useState(null);
     const [ladowanie, setLadowanie] = useState(null);
@@ -30,9 +35,14 @@ export default function EmployeesView({ token, onSessionExpired }) {
             <section className="box department-panel">
                 <div className="department-heading">
                     <h3>Lista pracowników</h3>
-                    <button type="button" onClick={pobierz}>
-                        Odśwież
-                    </button>
+                    <div style={{ display: "flex", gap: "8px" }}>
+                        <button type="button" onClick={() => setWybrany(null)}>
+                            Nowy pracownik
+                        </button>
+                        <button type="button" onClick={pobierz}>
+                            Odśwież
+                        </button>
+                    </div>
                 </div>
 
                 {ladowanie && (
@@ -66,7 +76,7 @@ export default function EmployeesView({ token, onSessionExpired }) {
                                             {p.imie} {p.nazwisko}
                                         </strong>
                                     </td>
-                                    <td>{p.rola}</td>
+                                    <td>{NAZWY_ROL[p.rola] || p.rola}</td>
                                     <td>
                                         <span
                                             className={`department-status ${p.aktywny ? "department-status-open" : "department-status-blocked"}`}
@@ -84,16 +94,13 @@ export default function EmployeesView({ token, onSessionExpired }) {
             </section>
 
             <aside className="box department-panel">
-                <h3>Szczegóły</h3>
-                {wybrany ? (
-                    <p>
-                        <strong>
-                            {wybrany.imie} {wybrany.nazwisko}
-                        </strong>
-                    </p>
-                ) : (
-                    <p>Wybierz pracownika z listy</p>
-                )}
+                <EmployeeForm
+                    token={token}
+                    wybrany={wybrany}
+                    oddzialyLista={oddzialyLista}
+                    onZapisano={pobierz}
+                    onSessionExpired={onSessionExpired}
+                />
             </aside>
         </div>
     );

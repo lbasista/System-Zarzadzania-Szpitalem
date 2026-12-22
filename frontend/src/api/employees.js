@@ -38,3 +38,12 @@ export function resetujHasloPracownika(token, id, haslo) {
         body: { haslo },
     });
 }
+
+export const NAZWY_ROL = {
+    Dyrektor: "Dyrektor",
+    Ordynator: "Ordynator",
+    Lekarz: "Lekarz",
+    Oddzialowa: "Pielęgniarka Oddziałowa",
+    Pielegniarka: "Pielęgniarka",
+    Sanitariusz: "Sanitariusz",
+};
