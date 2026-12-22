@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import LoginScreen from "./components/LoginScreen";
 import DepartmentsView from "./components/DepartmentsView.jsx";
 import { useDepartments } from "./hooks/useDepartments.js";
+import EmployeesView from "./components/EmployeesView.jsx";
 import { pobierzProfil, wyloguj } from "./api/auth.js";
 import {
     LayoutDashboard,
@@ -129,8 +130,10 @@ export default function App() {
     };
 
     const handleSessionExpired = useCallback(() => {
-        setSession(stara => stara?.token === token ? null : stara);
-        setMessage("Sesja wygasła lub została unieważniona. Zaloguj się ponownie.");
+        setSession((stara) => (stara?.token === token ? null : stara));
+        setMessage(
+            "Sesja wygasła lub została unieważniona. Zaloguj się ponownie.",
+        );
     }, [token]);
 
     if (!currentUser) {
@@ -145,7 +148,11 @@ export default function App() {
 
     return (
         <HospitalWorkspace
-            key={JSON.stringify([token, currentUser.rola, currentUser.oddzial_id])}
+            key={JSON.stringify([
+                token,
+                currentUser.rola,
+                currentUser.oddzial_id,
+            ])}
             token={token}
             currentUser={currentUser}
             handleLogout={handleLogout}
@@ -154,7 +161,12 @@ export default function App() {
     );
 }
 
-function HospitalWorkspace({ token, currentUser, handleLogout, onSessionExpired }) {
+function HospitalWorkspace({
+    token,
+    currentUser,
+    handleLogout,
+    onSessionExpired,
+}) {
     const [activeTab, setActiveTab] = useState("pulpit");
     const oddzialy = useDepartments(token, currentUser, onSessionExpired);
 
@@ -167,7 +179,11 @@ function HospitalWorkspace({ token, currentUser, handleLogout, onSessionExpired 
         { id: "lozka", nazwa: "Sale i łóżka", ikona: BedSingle },
         { id: "oddzialy", nazwa: "Oddziały", ikona: Building2 },
         { id: "pracownicy", nazwa: "Pracownicy", ikona: UserCog },
-    ].filter(z => z.id !== "oddzialy" || oddzialy.dostep);
+    ].filter(
+        (z) =>
+            (z.id !== "oddzialy" || oddzialy.dostep) &&
+            (z.id !== "pracownicy" || currentUser.rola === "Dyrektor"),
+    );
 
     const aktywnaNazwa =
         zakladki.find((z) => z.id == activeTab)?.nazwa || "Pulpit";
@@ -205,7 +221,7 @@ function HospitalWorkspace({ token, currentUser, handleLogout, onSessionExpired 
                         data-tooltip="Wyloguj"
                         onClick={() => void handleLogout()}
                     >
-                        <LogOut size={18} />
+                        <LogOut size={18} color="#de421f" />
                     </button>
                 </div>
             </aside>
@@ -217,27 +233,49 @@ function HospitalWorkspace({ token, currentUser, handleLogout, onSessionExpired 
                         {oddzialy.dostep && (
                             <select
                                 aria-label="Wybór oddziału"
-                                value={oddzialy.wybrany ? String(oddzialy.wybrany.id) : ""}
-                                disabled={oddzialy.trwa || !!oddzialy.blad || !oddzialy.lista.length || oddzialy.zapis.trwa}
-                                onChange={e => oddzialy.wybierz(e.target.value)}
+                                value={
+                                    oddzialy.wybrany
+                                        ? String(oddzialy.wybrany.id)
+                                        : ""
+                                }
+                                disabled={
+                                    oddzialy.trwa ||
+                                    !!oddzialy.blad ||
+                                    !oddzialy.lista.length ||
+                                    oddzialy.zapis.trwa
+                                }
+                                onChange={(e) =>
+                                    oddzialy.wybierz(e.target.value)
+                                }
                             >
                                 {!oddzialy.lista.length && (
                                     <option value="">
-                                        {oddzialy.trwa ? "Pobieranie oddziałów..." :
-                                            oddzialy.blad ? "Błąd pobierania oddziałów" : "Brak oddziałów"}
+                                        {oddzialy.trwa
+                                            ? "Pobieranie oddziałów..."
+                                            : oddzialy.blad
+                                              ? "Błąd pobierania oddziałów"
+                                              : "Brak oddziałów"}
                                     </option>
                                 )}
-                                {oddzialy.lista.map(oddzial => (
-                                    <option key={oddzial.id} value={String(oddzial.id)}>{oddzial.nazwa}</option>
+                                {oddzialy.lista.map((oddzial) => (
+                                    <option
+                                        key={oddzial.id}
+                                        value={String(oddzial.id)}
+                                    >
+                                        {oddzial.nazwa}
+                                    </option>
                                 ))}
                             </select>
                         )}
                     </div>
 
-                    {activeTab !== "oddzialy" && (
+                    {activeTab !== "oddzialy" && activeTab !== "pracownicy" && (
                         <div className="top-bar-right">
                             <div className="search-box">
-                                <input type="text" placeholder="Szukaj pacjenta" />
+                                <input
+                                    type="text"
+                                    placeholder="Szukaj pacjenta"
+                                />
                             </div>
                             <button type="button">Nowy</button>
                         </div>
@@ -261,6 +299,12 @@ function HospitalWorkspace({ token, currentUser, handleLogout, onSessionExpired 
                             token={token}
                             user={currentUser}
                             dane={oddzialy}
+                            onSessionExpired={onSessionExpired}
+                        />
+                    ) : activeTab === "pracownicy" ? (
+                        <EmployeesView
+                            token={token}
+                            oddzialyLista={oddzialy.lista}
                             onSessionExpired={onSessionExpired}
                         />
                     ) : (
