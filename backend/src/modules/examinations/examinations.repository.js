@@ -36,7 +36,12 @@ export async function oznaczPobranie(klient, id) {
 
 export async function zapiszWynik(klient, id, dane) {
     await klient.query(
-        "UPDATE zlecenie_badania SET wynik = $2, czy_krytyczny = $3 WHERE id = $1",
+        `UPDATE zlecenie_badania SET wynik = $2, czy_krytyczny = $3,
+            data_alertu = CASE WHEN NOT $3::boolean THEN NULL
+                WHEN NOT czy_krytyczny OR wynik IS DISTINCT FROM $2::text THEN LOCALTIMESTAMP ELSE data_alertu END,
+            data_odczytu_alertu = CASE WHEN NOT $3::boolean OR NOT czy_krytyczny OR wynik IS DISTINCT FROM $2::text
+                THEN NULL ELSE data_odczytu_alertu END
+         WHERE id = $1`,
         [id, dane.wynik, dane.czy_krytyczny],
     );
 }
