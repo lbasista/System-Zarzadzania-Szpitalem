@@ -14,6 +14,7 @@ test("HTTP: logowanie, sesje i profil", async t => {
         imie: "Jan", nazwisko: "Demo", oddzial_id: "2",
     };
     const sesje = new Map();
+    const audyt = [];
     const serwer = app.listen(0, "127.0.0.1");
     await new Promise((resolve, reject) => {
         serwer.once("listening", resolve);
@@ -31,6 +32,8 @@ test("HTTP: logowanie, sesje i profil", async t => {
         if (sql.includes("INSERT INTO sesja")) {
             if (!pracownik.aktywny || param[2] !== pracownik.haslo_hash || param[3] !== pracownik.rola)
                 return { rows: [] };
+            assert.ok(sql.includes("INSERT INTO log_audytowy") && sql.includes("'LOGOWANIE'"));
+            audyt.push("LOGOWANIE");
             sesje.set(param[0], true);
             return { rows: [{ id: param[0] }] };
         }
@@ -39,7 +42,8 @@ test("HTTP: logowanie, sesje i profil", async t => {
             return { rows: aktywny && sesje.get(param[0]) && param[1] === pracownik.id ? [profil] : [] };
         }
         if (sql.includes("DELETE FROM sesja")) {
-            sesje.delete(param[0]);
+            assert.ok(sql.includes("INSERT INTO log_audytowy") && sql.includes("'WYLOGOWANIE'"));
+            if (sesje.delete(param[0])) audyt.push("WYLOGOWANIE");
             return { rows: [] };
         }
         throw new Error("Nieoczekiwane zapytanie testowe");
@@ -81,4 +85,5 @@ test("HTTP: logowanie, sesje i profil", async t => {
     pracownik.aktywny = false;
     assert.equal((await auth(trzeci)).status, 401);
     assert.equal((await post({ login: pracownik.login, haslo: "haslo123" })).status, 401);
+    assert.deepEqual(audyt, ["LOGOWANIE", "WYLOGOWANIE", "LOGOWANIE", "LOGOWANIE"]);
 });

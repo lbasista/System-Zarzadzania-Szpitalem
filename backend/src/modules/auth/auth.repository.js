@@ -15,9 +15,14 @@ export async function utworzSesje(idSesji, pracownik) {
              SELECT id FROM pracownik
              WHERE id = $2 AND aktywny AND haslo_hash = $3 AND rola = $4
              FOR SHARE
+         ), nowa AS (
+             INSERT INTO sesja (id, pracownik_id)
+             SELECT $1::uuid, id FROM aktualny RETURNING id, pracownik_id
+         ), audyt AS (
+             INSERT INTO log_audytowy (akcja, pracownik_id)
+             SELECT 'LOGOWANIE', pracownik_id FROM nowa
          )
-         INSERT INTO sesja (id, pracownik_id)
-         SELECT $1::uuid, id FROM aktualny RETURNING id`,
+         SELECT id FROM nowa`,
         [idSesji, pracownik.id, pracownik.haslo_hash, pracownik.rola],
     );
     return wynik.rows[0];
@@ -38,5 +43,12 @@ export async function odnowSesje(idSesji, idPracownika) {
 }
 
 export async function usunSesje(idSesji, idPracownika) {
-    await pool.query("DELETE FROM sesja WHERE id = $1 AND pracownik_id = $2", [idSesji, idPracownika]);
+    await pool.query(
+        `WITH usunieta AS (
+             DELETE FROM sesja WHERE id = $1 AND pracownik_id = $2 RETURNING pracownik_id
+         )
+         INSERT INTO log_audytowy (akcja, pracownik_id)
+         SELECT 'WYLOGOWANIE', pracownik_id FROM usunieta`,
+        [idSesji, idPracownika],
+    );
 }
