@@ -8,6 +8,7 @@ import patientsRouter from "../modules/patients/patients.routes.js";
 import admissionsRouter from "../modules/admissions/admissions.routes.js";
 import examinationsRouter from "../modules/examinations/examinations.routes.js";
 import surgeriesRouter from "../modules/surgeries/surgeries.routes.js";
+import schedulesRouter from "../modules/schedules/schedules.routes.js";
 import healthRouter from "./health.routes.js";
 
 const router = Router();
@@ -21,6 +22,7 @@ router.use("/patients", patientsRouter);
 router.use("/admissions", admissionsRouter);
 router.use("/examinations", examinationsRouter);
 router.use("/surgeries", surgeriesRouter);
+router.use("/schedules", schedulesRouter);
 router.use("/health", healthRouter);
 
 export default router;
