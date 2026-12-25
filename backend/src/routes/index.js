@@ -14,6 +14,7 @@ import logisticsRouter from "../modules/logistics/logistics.routes.js";
 import maintenanceRouter from "../modules/maintenance/maintenance.routes.js";
 import pharmacyRouter from "../modules/pharmacy/pharmacy.routes.js";
 import bloodBankRouter from "../modules/blood-bank/blood-bank.routes.js";
+import dietsRouter from "../modules/diets/diets.routes.js";
 import healthRouter from "./health.routes.js";
 
 const router = Router();
@@ -33,6 +34,7 @@ router.use("/logistics", logisticsRouter);
 router.use("/maintenance", maintenanceRouter);
 router.use("/pharmacy", pharmacyRouter);
 router.use("/blood-bank", bloodBankRouter);
+router.use("/diets", dietsRouter);
 router.use("/health", healthRouter);
 
 export default router;
