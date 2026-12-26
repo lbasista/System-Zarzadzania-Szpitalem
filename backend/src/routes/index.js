@@ -17,6 +17,7 @@ import bloodBankRouter from "../modules/blood-bank/blood-bank.routes.js";
 import dietsRouter from "../modules/diets/diets.routes.js";
 import notificationsRouter from "../modules/notifications/notifications.routes.js";
 import auditRouter from "../modules/audit/audit.routes.js";
+import reportsRouter from "../modules/reports/reports.routes.js";
 import healthRouter from "./health.routes.js";
 
 const router = Router();
@@ -39,6 +40,7 @@ router.use("/blood-bank", bloodBankRouter);
 router.use("/diets", dietsRouter);
 router.use("/notifications", notificationsRouter);
 router.use("/audit", auditRouter);
+router.use("/reports", reportsRouter);
 router.use("/health", healthRouter);
 
 export default router;

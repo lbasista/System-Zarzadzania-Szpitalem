@@ -56,8 +56,8 @@ export function pobierzPobyt(id, autor) {
     });
 }
 
-export function przyjmijPacjenta(dane, autor) {
-    return operacja(autor, "przyjecia:kwalifikuj", async (klient, oddzial) => {
+export async function przyjmijPacjenta(dane, autor) {
+    const wynik = await operacja(autor, "przyjecia:kwalifikuj", async (klient, oddzial) => {
         if (!await repo.zablokujPacjenta(klient, dane.pacjent_id))
             throw new AppError(404, "Nie znaleziono pacjenta");
         if (await repo.czyAktywnyPobytPacjenta(klient, dane.pacjent_id))
@@ -65,13 +65,22 @@ export function przyjmijPacjenta(dane, autor) {
         const [lozko] = await repo.zablokujLozka(klient, [dane.lozko_id]);
         if (!lozko || String(lozko.oddzial_id) !== oddzial)
             throw new AppError(404, "Nie znaleziono lozka w oddziale");
-        await sprawdzDostepnosc(klient, lozko);
+        try {
+            await sprawdzDostepnosc(klient, lozko);
+        } catch (err) {
+            if (err.status !== 409) throw err;
+            // Zapis odmowy musi zostac zatwierdzony mimo odpowiedzi HTTP 409.
+            await zapiszAudyt(klient, "ODRZUCENIE_PRZYJECIA", { oddzial_id: oddzial, pacjent_id: dane.pacjent_id }, autor);
+            return { odrzucono: true };
+        }
 
         const id = await repo.dodajPobyt(klient, dane, autor);
         await ustawStatus(klient, dane.lozko_id, "Zajete", false);
         await zapiszAudyt(klient, "PRZYJECIE_PACJENTA", { karta_id: id, lozko_id: dane.lozko_id }, autor);
         return repo.znajdzPobyt(klient, id);
     });
+    if (wynik.odrzucono) throw new AppError(409, "Lozko nie jest dostepne");
+    return wynik;
 }
 
 export function aktualizujStanZdrowia(id, stan, autor) {
