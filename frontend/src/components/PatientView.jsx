@@ -24,6 +24,9 @@ export default function PatientsView({
     );
 
     const czyLekarz = ["Lekarz", "Ordynator"].includes(currentUser.rola);
+    const czySanitariusz = currentUser?.rola === "Sanitariusz";
+    const tylkoOdczyt = !czyLekarz;
+
     const wynikiZRejestru =
         czySzukanie &&
         (czyLekarz || lista.some((p) => !Object.hasOwn(p, "oddzial_id")));
@@ -86,6 +89,12 @@ export default function PatientsView({
 
     function obsluzSzukanie(e) {
         e.preventDefault();
+        if (czySanitariusz && /^\d{11}$/.test(szukaj.trim())) {
+            setBlad(
+                "Wyszukiwanie po numerze PESEL jest niedostępne dla Twojej roli.",
+            );
+            return;
+        }
         pobierz(szukaj);
     }
 
@@ -100,9 +109,14 @@ export default function PatientsView({
                 <div className="department-heading">
                     <h3>Lista pacjentów {dopisekZakresu}</h3>
                     <div style={{ display: "flex", gap: "8px" }}>
-                        <button type="button" onClick={() => setWybrany(null)}>
-                            Nowy pacjent
-                        </button>
+                        {czyLekarz && (
+                            <button
+                                type="button"
+                                onClick={() => setWybrany(null)}
+                            >
+                                Nowy pacjent
+                            </button>
+                        )}
                         <button
                             type="button"
                             onClick={() => pobierz(szukaj, wybrany?.id)}
@@ -122,7 +136,11 @@ export default function PatientsView({
                 >
                     <input
                         type="text"
-                        placeholder="Szukaj pacjenta po nazwisku lub PESEL"
+                        placeholder={
+                            czySanitariusz
+                                ? "Szukaj pacjenta po nazwisku"
+                                : "Szukaj pacjenta po nazwisku lub PESEL"
+                        }
                         value={szukaj}
                         onChange={(e) => setSzukaj(e.target.value)}
                         style={{ flex: 1 }}
@@ -142,8 +160,9 @@ export default function PatientsView({
                         marginBottom: "10px",
                     }}
                 >
-                    Wyszukiwanie działa po pełnym nazwisku lub numerze PESEL.
-                    Kliknij pacjenta, aby zobaczyć szczegóły.
+                    {czySanitariusz
+                        ? "Wyszukiwanie działa po pełnym nazwisku. Kliknij pacjenta, aby zobaczyć szczegóły."
+                        : "Wyszukiwanie działa po pełnym nazwisku lub numerze PESEL. Kliknij pacjenta, aby zobaczyć szczegóły."}
                 </p>
 
                 {ladowanie && (
@@ -156,13 +175,13 @@ export default function PatientsView({
                         <thead>
                             <tr>
                                 <th>Pacjent</th>
-                                <th>PESEL</th>
+                                {!czySanitariusz && <th>PESEL</th>}
                             </tr>
                         </thead>
                         <tbody>
                             {lista.length === 0 && (
                                 <tr>
-                                    <td colSpan={2}>
+                                    <td colSpan={czySanitariusz ? 1 : 2}>
                                         Brak wyników wyszukiwania
                                     </td>
                                 </tr>
@@ -183,7 +202,7 @@ export default function PatientsView({
                                             {p.imie} {p.nazwisko}
                                         </strong>
                                     </td>
-                                    <td>{p.pesel}</td>
+                                    {!czySanitariusz && <td>{p.pesel}</td>}
                                 </tr>
                             ))}
                         </tbody>
@@ -197,6 +216,8 @@ export default function PatientsView({
                     wybrany={wybrany}
                     onZapisano={() => pobierz(szukaj, wybrany?.id)}
                     onSessionExpired={onSessionExpired}
+                    tylkoOdczyt={tylkoOdczyt}
+                    ukryjDaneMedyczne={czySanitariusz}
                 />
             </aside>
         </div>
