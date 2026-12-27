@@ -3,6 +3,7 @@ import LoginScreen from "./components/LoginScreen";
 import DepartmentsView from "./components/DepartmentsView.jsx";
 import { useDepartments } from "./hooks/useDepartments.js";
 import EmployeesView from "./components/EmployeesView.jsx";
+import PatientsView from "./components/PatientView.jsx";
 import { pobierzProfil, wyloguj } from "./api/auth.js";
 import {
     LayoutDashboard,
@@ -229,7 +230,6 @@ function HospitalWorkspace({
             <main className="main-area">
                 <header className="top-bar">
                     <div className="top-bar-left">
-                        <strong>ZSZS</strong>
                         {oddzialy.dostep && (
                             <select
                                 aria-label="Wybór oddziału"
@@ -269,17 +269,19 @@ function HospitalWorkspace({
                         )}
                     </div>
 
-                    {activeTab !== "oddzialy" && activeTab !== "pracownicy" && (
-                        <div className="top-bar-right">
-                            <div className="search-box">
-                                <input
-                                    type="text"
-                                    placeholder="Szukaj pacjenta"
-                                />
+                    {activeTab !== "oddzialy" &&
+                        activeTab !== "pracownicy" &&
+                        activeTab !== "pacjenci" && (
+                            <div className="top-bar-right">
+                                <div className="search-box">
+                                    <input
+                                        type="text"
+                                        placeholder="Szukaj pacjenta"
+                                    />
+                                </div>
+                                <button type="button">Nowy</button>
                             </div>
-                            <button type="button">Nowy</button>
-                        </div>
-                    )}
+                        )}
                 </header>
 
                 <main className="workspace">
@@ -304,6 +306,13 @@ function HospitalWorkspace({
                     ) : activeTab === "pracownicy" ? (
                         <EmployeesView
                             token={token}
+                            oddzialyLista={oddzialy.lista}
+                            onSessionExpired={onSessionExpired}
+                        />
+                    ) : activeTab === "pacjenci" ? (
+                        <PatientsView
+                            token={token}
+                            currentUser={currentUser}
                             oddzialyLista={oddzialy.lista}
                             onSessionExpired={onSessionExpired}
                         />
