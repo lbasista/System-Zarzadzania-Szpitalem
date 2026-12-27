@@ -3,6 +3,7 @@ import LoginScreen from "./components/LoginScreen";
 import DepartmentsView from "./components/DepartmentsView.jsx";
 import { useDepartments } from "./hooks/useDepartments.js";
 import EmployeesView from "./components/EmployeesView.jsx";
+import PatientsView from "./components/PatientView.jsx";
 import { pobierzProfil, wyloguj } from "./api/auth.js";
 import {
     LayoutDashboard,
@@ -22,6 +23,14 @@ const ZDARZENIA_AKTYWNOSCI = [
     "keydown",
     "wheel",
     "touchstart",
+];
+
+const ROLE_PACJENCI = [
+    "Lekarz",
+    "Ordynator",
+    "Pielegniarka",
+    "Oddzialowa",
+    "Sanitariusz",
 ];
 
 export default function App() {
@@ -173,6 +182,9 @@ function HospitalWorkspace({
     const inicjaly =
         `${currentUser.imie?.[0] || ""}${currentUser.nazwisko?.[0] || ""}`.toUpperCase();
 
+    const dostepPacjenci = ROLE_PACJENCI.includes(currentUser.rola);
+    const dostepPracownicy = currentUser.rola === "Dyrektor";
+
     const zakladki = [
         { id: "pulpit", nazwa: "Pulpit", ikona: LayoutDashboard },
         { id: "pacjenci", nazwa: "Pacjenci", ikona: Users },
@@ -181,8 +193,9 @@ function HospitalWorkspace({
         { id: "pracownicy", nazwa: "Pracownicy", ikona: UserCog },
     ].filter(
         (z) =>
+            (z.id !== "pacjenci" || dostepPacjenci) &&
             (z.id !== "oddzialy" || oddzialy.dostep) &&
-            (z.id !== "pracownicy" || currentUser.rola === "Dyrektor"),
+            (z.id !== "pracownicy" || dostepPracownicy),
     );
 
     const aktywnaNazwa =
@@ -229,7 +242,6 @@ function HospitalWorkspace({
             <main className="main-area">
                 <header className="top-bar">
                     <div className="top-bar-left">
-                        <strong>ZSZS</strong>
                         {oddzialy.dostep && (
                             <select
                                 aria-label="Wybór oddziału"
@@ -269,17 +281,20 @@ function HospitalWorkspace({
                         )}
                     </div>
 
-                    {activeTab !== "oddzialy" && activeTab !== "pracownicy" && (
-                        <div className="top-bar-right">
-                            <div className="search-box">
-                                <input
-                                    type="text"
-                                    placeholder="Szukaj pacjenta"
-                                />
+                    {dostepPacjenci &&
+                        activeTab !== "oddzialy" &&
+                        activeTab !== "pracownicy" &&
+                        activeTab !== "pacjenci" && (
+                            <div className="top-bar-right">
+                                <div className="search-box">
+                                    <input
+                                        type="text"
+                                        placeholder="Szukaj pacjenta"
+                                    />
+                                </div>
+                                <button type="button">Nowy</button>
                             </div>
-                            <button type="button">Nowy</button>
-                        </div>
-                    )}
+                        )}
                 </header>
 
                 <main className="workspace">
@@ -294,16 +309,23 @@ function HospitalWorkspace({
                         </span>
                     </div>
 
-                    {activeTab === "oddzialy" ? (
+                    {activeTab === "oddzialy" && oddzialy.dostep ? (
                         <DepartmentsView
                             token={token}
                             user={currentUser}
                             dane={oddzialy}
                             onSessionExpired={onSessionExpired}
                         />
-                    ) : activeTab === "pracownicy" ? (
+                    ) : activeTab === "pracownicy" && dostepPracownicy ? (
                         <EmployeesView
                             token={token}
+                            oddzialyLista={oddzialy.lista}
+                            onSessionExpired={onSessionExpired}
+                        />
+                    ) : activeTab === "pacjenci" && dostepPacjenci ? (
+                        <PatientsView
+                            token={token}
+                            currentUser={currentUser}
                             oddzialyLista={oddzialy.lista}
                             onSessionExpired={onSessionExpired}
                         />

@@ -1,0 +1,204 @@
+import { useEffect, useState } from "react";
+import {
+    pobierzPacjentow,
+    pobierzPacjenta,
+    szukajPacjentow,
+} from "../api/patients";
+import PatientForm from "./PatientForm";
+
+export default function PatientsView({
+    token,
+    currentUser,
+    oddzialyLista = [],
+    onSessionExpired,
+}) {
+    const [lista, setLista] = useState([]);
+    const [wybrany, setWybrany] = useState(null);
+    const [szukaj, setSzukaj] = useState("");
+    const [czySzukanie, setCzySzukanie] = useState(false);
+    const [ladowanie, setLadowanie] = useState(true);
+    const [blad, setBlad] = useState("");
+
+    const mojOddzialObj = oddzialyLista.find(
+        (o) => String(o.id) === String(currentUser?.oddzial_id),
+    );
+
+    const czyLekarz = ["Lekarz", "Ordynator"].includes(currentUser.rola);
+    const wynikiZRejestru =
+        czySzukanie &&
+        (czyLekarz || lista.some((p) => !Object.hasOwn(p, "oddzial_id")));
+
+    const dopisekZakresu = wynikiZRejestru
+        ? "w całym szpitalu"
+        : mojOddzialObj
+          ? `na oddziale ${mojOddzialObj.nazwa}`
+          : currentUser?.oddzial_id
+            ? `na oddziale #${currentUser.oddzial_id}`
+            : "na Twoim oddziale";
+
+    async function pobierz(fraza = "", odswiezId = null) {
+        const wyczysczona = fraza.trim();
+        setLadowanie(true);
+        setBlad("");
+
+        try {
+            const dane = wyczysczona
+                ? await szukajPacjentow(token, wyczysczona)
+                : await pobierzPacjentow(token);
+
+            const wiersze = Array.isArray(dane) ? dane : dane.items || [];
+            setLista(wiersze);
+            setCzySzukanie(Boolean(wyczysczona));
+
+            if (
+                odswiezId &&
+                wiersze.some((p) => String(p.id) === String(odswiezId))
+            ) {
+                const pelny = await pobierzPacjenta(token, odswiezId);
+                setWybrany(pelny);
+            } else setWybrany(null);
+        } catch (err) {
+            if (err.status === 401) onSessionExpired();
+            else setBlad(err.message);
+        } finally {
+            setLadowanie(false);
+        }
+    }
+
+    async function wybierzPacjenta(pacjent) {
+        setBlad("");
+        try {
+            const pelny = await pobierzPacjenta(token, pacjent.id);
+            setWybrany(pelny);
+        } catch (err) {
+            if (err.status === 401) onSessionExpired();
+            else if (err.status === 404)
+                setBlad(
+                    "Nie można znaleźć karty. Prawdopodobnie pacjent może znajdować się na innym oddziale.",
+                );
+            else setBlad(err.message);
+        }
+    }
+
+    useEffect(() => {
+        pobierz();
+    }, [token]);
+
+    function obsluzSzukanie(e) {
+        e.preventDefault();
+        pobierz(szukaj);
+    }
+
+    function wyczyscSzukanie() {
+        setSzukaj("");
+        pobierz("");
+    }
+
+    return (
+        <div className="dashboard-grid departments-grid">
+            <section className="box department-panel">
+                <div className="department-heading">
+                    <h3>Lista pacjentów {dopisekZakresu}</h3>
+                    <div style={{ display: "flex", gap: "8px" }}>
+                        <button type="button" onClick={() => setWybrany(null)}>
+                            Nowy pacjent
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => pobierz(szukaj, wybrany?.id)}
+                        >
+                            Odśwież
+                        </button>
+                    </div>
+                </div>
+
+                <form
+                    onSubmit={obsluzSzukanie}
+                    style={{
+                        display: "flex",
+                        gap: "8px",
+                        marginBottom: "10px",
+                    }}
+                >
+                    <input
+                        type="text"
+                        placeholder="Szukaj pacjenta po nazwisku lub PESEL"
+                        value={szukaj}
+                        onChange={(e) => setSzukaj(e.target.value)}
+                        style={{ flex: 1 }}
+                    />
+                    <button type="submit">Szukaj</button>
+                    {szukaj && (
+                        <button type="button" onClick={wyczyscSzukanie}>
+                            Wyczyść
+                        </button>
+                    )}
+                </form>
+
+                <p
+                    style={{
+                        color: "var(--text-muted)",
+                        fontSize: "0.85rem",
+                        marginBottom: "10px",
+                    }}
+                >
+                    Wyszukiwanie działa po pełnym nazwisku lub numerze PESEL.
+                    Kliknij pacjenta, aby zobaczyć szczegóły.
+                </p>
+
+                {ladowanie && (
+                    <p>Wczytywanie listy pacjentów, proszę czekać...</p>
+                )}
+                {blad && <p className="department-error">{blad}</p>}
+
+                {!ladowanie && !blad && (
+                    <table className="department-table">
+                        <thead>
+                            <tr>
+                                <th>Pacjent</th>
+                                <th>PESEL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {lista.length === 0 && (
+                                <tr>
+                                    <td colSpan={2}>
+                                        Brak wyników wyszukiwania
+                                    </td>
+                                </tr>
+                            )}
+                            {lista.map((p) => (
+                                <tr
+                                    key={p.id}
+                                    onClick={() => wybierzPacjenta(p)}
+                                    style={{ cursor: "pointer" }}
+                                    className={
+                                        wybrany?.id === p.id
+                                            ? "department-selected"
+                                            : ""
+                                    }
+                                >
+                                    <td>
+                                        <strong>
+                                            {p.imie} {p.nazwisko}
+                                        </strong>
+                                    </td>
+                                    <td>{p.pesel}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+            </section>
+
+            <aside className="box department-panel">
+                <PatientForm
+                    token={token}
+                    wybrany={wybrany}
+                    onZapisano={() => pobierz(szukaj, wybrany?.id)}
+                    onSessionExpired={onSessionExpired}
+                />
+            </aside>
+        </div>
+    );
+}
