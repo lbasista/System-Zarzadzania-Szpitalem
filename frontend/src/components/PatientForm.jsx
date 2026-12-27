@@ -25,6 +25,8 @@ export default function PatientForm({
     wybrany,
     onZapisano,
     onSessionExpired,
+    tylkoOdczyt = false,
+    ukryjDaneMedyczne = false,
 }) {
     const [form, setForm] = useState(PUSTY_FORM);
     const [blad, setBlad] = useState("");
@@ -50,6 +52,7 @@ export default function PatientForm({
 
     async function zapisz(e) {
         e.preventDefault();
+        if (tylkoOdczyt) return;
         setBlad("");
         setInfo("");
 
@@ -79,6 +82,17 @@ export default function PatientForm({
         }
     }
 
+    if (tylkoOdczyt && !wybrany) {
+        return (
+            <>
+                <h3>Szczegóły pacjenta</h3>
+                <p>
+                    Kliknij pacjenta z listy po lewej, aby zobaczyć szczegóły.
+                </p>
+            </>
+        );
+    }
+
     return (
         <>
             <h3>
@@ -87,19 +101,36 @@ export default function PatientForm({
                     : "Nowy pacjent"}
             </h3>
 
+            {wybrany && (wybrany.sala_numer || wybrany.lozko_numer) && (
+                <p>
+                    {wybrany.sala_numer ? `Sala ${wybrany.sala_numer}` : ""}
+                    {wybrany.sala_numer && wybrany.lozko_numer ? ", " : ""}
+                    {wybrany.lozko_numer ? `łóżko ${wybrany.lozko_numer}` : ""}
+                </p>
+            )}
+
+            {tylkoOdczyt && (
+                <p style={{ color: "#de421f", fontStyle: "italic" }}>
+                    Tryb tylko do odczytu. Nie możesz wprowadzać zmian.
+                </p>
+            )}
+
             {blad && <p className="department-error">{blad}</p>}
             {info && <p>{info}</p>}
 
             <form className="department-form" onSubmit={zapisz}>
-                <label>
-                    PESEL
-                    <input
-                        value={form.pesel}
-                        onChange={zmienPole("pesel")}
-                        maxLength={11}
-                        required
-                    />
-                </label>
+                {!ukryjDaneMedyczne && (
+                    <label>
+                        PESEL
+                        <input
+                            value={form.pesel}
+                            onChange={zmienPole("pesel")}
+                            maxLength={11}
+                            required
+                            disabled={tylkoOdczyt}
+                        />
+                    </label>
+                )}
                 <label>
                     Imię
                     <input
@@ -107,6 +138,7 @@ export default function PatientForm({
                         onChange={zmienPole("imie")}
                         maxLength={100}
                         required
+                        disabled={tylkoOdczyt}
                     />
                 </label>
                 <label>
@@ -116,25 +148,33 @@ export default function PatientForm({
                         onChange={zmienPole("nazwisko")}
                         maxLength={100}
                         required
+                        disabled={tylkoOdczyt}
                     />
                 </label>
-                <label>
-                    Dieta (opcjonalne)
-                    <input
-                        list="lista-diet"
-                        value={form.dieta}
-                        onChange={zmienPole("dieta")}
-                        maxLength={100}
-                        placeholder="Wybierz z listy lub wpisz własną"
-                    />
-                    <datalist id="lista-diet">
-                        {PROPONOWANE_DIETY.map((d) => (
-                            <option key={d} value={d} />
-                        ))}
-                    </datalist>
-                </label>
+                {!ukryjDaneMedyczne && (
+                    <label>
+                        Dieta (opcjonalne)
+                        <input
+                            list="lista-diet"
+                            value={form.dieta}
+                            onChange={zmienPole("dieta")}
+                            maxLength={100}
+                            placeholder={
+                                !tylkoOdczyt
+                                    ? "Wybierz pozycję z listy lub wpisz własną"
+                                    : "Brak"
+                            }
+                            disabled={tylkoOdczyt}
+                        />
+                        <datalist id="lista-diet">
+                            {PROPONOWANE_DIETY.map((d) => (
+                                <option key={d} value={d} />
+                            ))}
+                        </datalist>
+                    </label>
+                )}
 
-                <button type="submit">
+                <button type="submit" disabled={tylkoOdczyt}>
                     {wybrany ? "Zapisz zmiany" : "Dodaj pacjenta"}
                 </button>
             </form>
