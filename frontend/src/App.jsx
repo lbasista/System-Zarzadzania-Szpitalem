@@ -25,6 +25,14 @@ const ZDARZENIA_AKTYWNOSCI = [
     "touchstart",
 ];
 
+const ROLE_PACJENCI = [
+    "Lekarz",
+    "Ordynator",
+    "Pielegniarka",
+    "Oddzialowa",
+    "Sanitariusz",
+];
+
 export default function App() {
     const [session, setSession] = useState(null);
     const [message, setMessage] = useState("");
@@ -174,6 +182,9 @@ function HospitalWorkspace({
     const inicjaly =
         `${currentUser.imie?.[0] || ""}${currentUser.nazwisko?.[0] || ""}`.toUpperCase();
 
+    const dostepPacjenci = ROLE_PACJENCI.includes(currentUser.rola);
+    const dostepPracownicy = currentUser.rola === "Dyrektor";
+
     const zakladki = [
         { id: "pulpit", nazwa: "Pulpit", ikona: LayoutDashboard },
         { id: "pacjenci", nazwa: "Pacjenci", ikona: Users },
@@ -182,8 +193,9 @@ function HospitalWorkspace({
         { id: "pracownicy", nazwa: "Pracownicy", ikona: UserCog },
     ].filter(
         (z) =>
+            (z.id !== "pacjenci" || dostepPacjenci) &&
             (z.id !== "oddzialy" || oddzialy.dostep) &&
-            (z.id !== "pracownicy" || currentUser.rola === "Dyrektor"),
+            (z.id !== "pracownicy" || dostepPracownicy),
     );
 
     const aktywnaNazwa =
@@ -269,7 +281,8 @@ function HospitalWorkspace({
                         )}
                     </div>
 
-                    {activeTab !== "oddzialy" &&
+                    {dostepPacjenci &&
+                        activeTab !== "oddzialy" &&
                         activeTab !== "pracownicy" &&
                         activeTab !== "pacjenci" && (
                             <div className="top-bar-right">
@@ -296,20 +309,20 @@ function HospitalWorkspace({
                         </span>
                     </div>
 
-                    {activeTab === "oddzialy" ? (
+                    {activeTab === "oddzialy" && oddzialy.dostep ? (
                         <DepartmentsView
                             token={token}
                             user={currentUser}
                             dane={oddzialy}
                             onSessionExpired={onSessionExpired}
                         />
-                    ) : activeTab === "pracownicy" ? (
+                    ) : activeTab === "pracownicy" && dostepPracownicy ? (
                         <EmployeesView
                             token={token}
                             oddzialyLista={oddzialy.lista}
                             onSessionExpired={onSessionExpired}
                         />
-                    ) : activeTab === "pacjenci" ? (
+                    ) : activeTab === "pacjenci" && dostepPacjenci ? (
                         <PatientsView
                             token={token}
                             currentUser={currentUser}
