@@ -138,8 +138,8 @@ export default function PatientsView({
                         type="text"
                         placeholder={
                             czySanitariusz
-                                ? "Szukaj pacjenta po nazwisku"
-                                : "Szukaj pacjenta po nazwisku lub PESEL"
+                                ? "Szukaj pacjenta po imieniu lub nazwisku"
+                                : "Szukaj pacjenta po imieniu, nazwisku lub PESEL"
                         }
                         value={szukaj}
                         onChange={(e) => setSzukaj(e.target.value)}
