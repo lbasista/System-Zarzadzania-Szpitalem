@@ -5,6 +5,8 @@ import {
     szukajPacjentow,
 } from "../api/patients";
 import PatientForm from "./PatientForm";
+import { pobierzPobyty } from "../api/admissions";
+import AdmissionPanel from "./AdmissionPanel";
 
 export default function PatientsView({
     token,
@@ -18,6 +20,7 @@ export default function PatientsView({
     const [czySzukanie, setCzySzukanie] = useState(false);
     const [ladowanie, setLadowanie] = useState(true);
     const [blad, setBlad] = useState("");
+    const [pobyty, setPobyty] = useState([]);
 
     const mojOddzialObj = oddzialyLista.find(
         (o) => String(o.id) === String(currentUser?.oddzial_id),
@@ -26,6 +29,10 @@ export default function PatientsView({
     const czyLekarz = ["Lekarz", "Ordynator"].includes(currentUser.rola);
     const czySanitariusz = currentUser?.rola === "Sanitariusz";
     const tylkoOdczyt = !czyLekarz;
+    const aktywnyPobyt = wybrany
+        ? pobyty.find((p) => String(p.pacjent_id) === String(wybrany.id)) ||
+          null
+        : null;
 
     const wynikiZRejestru =
         czySzukanie &&
@@ -45,12 +52,17 @@ export default function PatientsView({
         setBlad("");
 
         try {
-            const dane = wyczysczona
-                ? await szukajPacjentow(token, wyczysczona)
-                : await pobierzPacjentow(token);
-
+            const [dane, pobytyDane] = await Promise.all([
+                wyczysczona
+                    ? szukajPacjentow(token, wyczysczona)
+                    : pobierzPacjentow(token),
+                czySanitariusz
+                    ? Promise.resolve([])
+                    : pobierzPobyty(token, true),
+            ]);
             const wiersze = Array.isArray(dane) ? dane : dane.items || [];
             setLista(wiersze);
+            setPobyty(Array.isArray(pobytyDane) ? pobytyDane : []);
             setCzySzukanie(Boolean(wyczysczona));
 
             if (
@@ -218,6 +230,16 @@ export default function PatientsView({
                     onSessionExpired={onSessionExpired}
                     tylkoOdczyt={tylkoOdczyt}
                     ukryjDaneMedyczne={czySanitariusz}
+                />
+
+                <AdmissionPanel
+                    token={token}
+                    pacjent={wybrany}
+                    pobyt={aktywnyPobyt}
+                    currentUser={currentUser}
+                    oddzialyLista={oddzialyLista}
+                    onZmiana={() => pobierz(szukaj, wybrany?.id)}
+                    onSessionExpired={onSessionExpired}
                 />
             </aside>
         </div>
