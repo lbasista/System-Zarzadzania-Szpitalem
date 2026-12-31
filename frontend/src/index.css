@@ -1,18 +1,26 @@
 :root {
-    --bg-main: #3d89c9;
+    --bg-main: #a0ced9;
+    --bg-canvas: #a0ced9;
     --bg-panel: #e9f2f9;
-    --primary: #3d89c9;
-    --primary-hover: #2e6fa6;
+    --bg-card: #fff7f8;
+
+    --primary: #3a709c;
+    --primary-hover: #366894;
+    --accent: #6a0dad;
+    --accent-hover: #53098a;
+    --accent-soft: #efe3fa;
+
     --text-main: #2d2d29;
-    --text-muted: #5c666e;
-    --border-color: #b8cede;
+    --text-muted: #52606d;
+    --border-color: #9ec0cc;
 
     --pastel-green: #d8eedb;
     --pastel-red: #f5d5d8;
     --pastel-yellow: #faf0ca;
 
-    --bg-canvas: #dce6f0;
-    --bg-card: #ffffff;
+    --status-ok: #1a6b31;
+    --status-no: #b42318;
+
     --radius-lg: 10px;
     --radius-md: 6px;
 }
@@ -83,7 +91,12 @@ select {
 input:focus,
 select:focus {
     outline: none;
-    border-color: var(--primary);
+    border-color: var(--accent);
+}
+
+input::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
 }
 
 .app-shell {
@@ -161,14 +174,14 @@ select:focus {
     border-radius: 4px;
     font-size: 12px;
     white-space: nowrap;
-    opacity: 0;
+    display: none;
     pointer-events: none;
     z-index: 10;
 }
 
 .nav-item:hover::after,
 .avatar-badge:hover::after {
-    opacity: 1;
+    display: block;
 }
 
 .sidebar-footer {
@@ -298,7 +311,7 @@ select:focus {
 }
 
 .department-selected {
-    background: var(--bg-panel);
+    background: var(--accent-soft);
 }
 
 .department-name {
@@ -367,9 +380,86 @@ select:focus {
 }
 
 .department-table tbody tr:hover {
-    background-color: var(--primary-hover);
+    background-color: var(--bg-panel);
 }
 
-.department-table tbody tr:hover td:first-child {
-    color: var(--border-color);
+/* Widgety*/
+.widget-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.widget {
+    background-color: var(--bg-panel);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.widget-wide {
+    grid-column: 1/-1;
+}
+
+.widget-warn {
+    background-color: var(--pastel-yellow);
+}
+
+.widget-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.widget-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+.widget-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.widget-actions button {
+    flex: 1;
+}
+
+.widget input,
+.widget select {
+    background-color: var(--bg-card);
+}
+
+.btn-ok {
+    background-color: var(--pastel-green);
+    color: var(--status-ok);
+    border-color: var(--status-ok);
+}
+
+.btn-ok:hover {
+    background-color: var(--status-ok);
+    color: var(--bg-panel);
+}
+
+.btn-no {
+    background-color: var(--pastel-red);
+    color: var(--status-no);
+    border-color: var(--status-no);
+}
+
+.btn-no:hover {
+    background-color: var(--status-no);
+    color: var(--bg-panel);
+}
+
+@media (max-width: 1100px) {
+    .widget-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

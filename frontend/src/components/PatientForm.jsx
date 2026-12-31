@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { dodajPacjenta, edytujPacjenta } from "../api/patients";
+import { BedDouble, DoorOpen } from "lucide-react";
 
 const PUSTY_FORM = {
     pesel: "",
@@ -31,11 +32,15 @@ export default function PatientForm({
     const [form, setForm] = useState(PUSTY_FORM);
     const [blad, setBlad] = useState("");
     const [info, setInfo] = useState("");
+    const [trybEdycji, setTrybEdycji] = useState(false);
 
     useEffect(() => {
         setBlad("");
         setInfo("");
+        setTrybEdycji(false);
+    }, [wybrany?.id]);
 
+    useEffect(() => {
         if (wybrany) {
             setForm({
                 pesel: wybrany.pesel || "",
@@ -49,6 +54,20 @@ export default function PatientForm({
     const zmienPole = (pole) => (e) => {
         setForm({ ...form, [pole]: e.target.value });
     };
+
+    function anulujEdycje() {
+        setBlad("");
+        setTrybEdycji(false);
+
+        if (wybrany) {
+            setForm({
+                pesel: wybrany.pesel || "",
+                imie: wybrany.imie || "",
+                nazwisko: wybrany.nazwisko || "",
+                dieta: wybrany.dieta || "",
+            });
+        }
+    }
 
     async function zapisz(e) {
         e.preventDefault();
@@ -70,6 +89,7 @@ export default function PatientForm({
             if (wybrany) {
                 await edytujPacjenta(token, wybrany.id, dane);
                 setInfo("Zmiany zostały zapisane");
+                setTrybEdycji(false);
             } else {
                 await dodajPacjenta(token, dane);
                 setInfo("Dodano nowego pacjenta");
@@ -82,102 +102,196 @@ export default function PatientForm({
         }
     }
 
-    if (tylkoOdczyt && !wybrany) {
+    const polaFormularza = (
+        <>
+            {!ukryjDaneMedyczne && (
+                <label>
+                    PESEL
+                    <input
+                        value={form.pesel}
+                        onChange={zmienPole("pesel")}
+                        maxLength={11}
+                        required
+                    />
+                </label>
+            )}
+            <label>
+                Imię
+                <input
+                    value={form.imie}
+                    onChange={zmienPole("imie")}
+                    maxLength={100}
+                    required
+                />
+            </label>
+            <label>
+                Nazwisko
+                <input
+                    value={form.nazwisko}
+                    onChange={zmienPole("nazwisko")}
+                    maxLength={100}
+                    required
+                />
+            </label>
+            {!ukryjDaneMedyczne && (
+                <label>
+                    Dieta (opcjonalne)
+                    <input
+                        list="lista-diet"
+                        value={form.dieta}
+                        onChange={zmienPole("dieta")}
+                        maxLength={100}
+                        placeholder="Wybierz pozycję z listy lub wpisz własną"
+                    />
+                    <datalist id="lista-diet">
+                        {PROPONOWANE_DIETY.map((d) => (
+                            <option key={d} value={d} />
+                        ))}
+                    </datalist>
+                </label>
+            )}
+        </>
+    );
+
+    if (!wybrany) {
+        if (tylkoOdczyt) {
+            return (
+                <div className="widget widget-wide">
+                    <h3>Szczegóły pacjenta</h3>
+                    <p style={{ color: "var(--text-muted)" }}>
+                        Wybierz pacjenta z listy po prawej stronie, by poznać
+                        jego szczegóły.
+                    </p>
+                </div>
+            );
+        }
+
         return (
-            <>
-                <h3>Szczegóły pacjenta</h3>
-                <p>
-                    Kliknij pacjenta z listy po lewej, aby zobaczyć szczegóły.
-                </p>
-            </>
+            <div className="widget widget-wide">
+                <h3>Nowy pacjent</h3>
+                {blad && <p className="department-error">{blad}</p>}
+                {info && <p>{info}</p>}
+
+                <form className="department-form" onSubmit={zapisz}>
+                    {polaFormularza}
+                    <button type="submit">Dodaj pacjenta</button>
+                </form>
+            </div>
         );
     }
 
     return (
         <>
-            <h3>
-                {wybrany
-                    ? `${wybrany.imie} ${wybrany.nazwisko}`
-                    : "Nowy pacjent"}
-            </h3>
+            <div className="widget widget-wide">
+                <div className="widget-head">
+                    <h3>
+                        {wybrany.imie} {wybrany.nazwisko}
+                    </h3>
+                    {tylkoOdczyt && (
+                        <span
+                            style={{
+                                color: "var(--text-muted)",
+                                fontSize: "12px",
+                            }}
+                        >
+                            Dane tylko do odczytu
+                        </span>
+                    )}
+                </div>
 
-            {wybrany && (wybrany.sala_numer || wybrany.lozko_numer) && (
-                <p>
-                    {wybrany.sala_numer ? `Sala ${wybrany.sala_numer}` : ""}
-                    {wybrany.sala_numer && wybrany.lozko_numer ? ", " : ""}
-                    {wybrany.lozko_numer ? `łóżko ${wybrany.lozko_numer}` : ""}
-                </p>
+                <div className="widget-row" style={{ fontSize: "13px" }}>
+                    {wybrany.sala_numer || wybrany.lozko_numer ? (
+                        <>
+                            {wybrany.sala_numer && (
+                                <span className="widget-row">
+                                    <DoorOpen size={15} />
+                                    Sala {wybrany.sala_numer}
+                                </span>
+                            )}
+                            {wybrany.lozko_numer && (
+                                <span className="widget-row">
+                                    <BedDouble size={15} />
+                                    Łóżko {wybrany.lozko_numer}
+                                </span>
+                            )}
+                        </>
+                    ) : (
+                        <span style={{ color: "var(--text-muted)" }}>
+                            Brak przypisanego łóżka
+                        </span>
+                    )}
+                </div>
+            </div>
+
+            {!ukryjDaneMedyczne && (
+                <div className={trybEdycji ? "widget widget-wide" : "widget"}>
+                    <div className="widget-head">
+                        <strong>Dane i dieta</strong>
+                        {!tylkoOdczyt && !trybEdycji && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setInfo("");
+                                    setTrybEdycji(true);
+                                }}
+                                style={{
+                                    padding: "4px 10px",
+                                    fontSize: "12px",
+                                }}
+                            >
+                                Edytuj
+                            </button>
+                        )}
+                    </div>
+                    {blad && <p className="department-error">{blad}</p>}
+                    {info && <p>{info}</p>}
+
+                    {!trybEdycji ? (
+                        <>
+                            <div>
+                                <div
+                                    style={{
+                                        color: "var(--text-muted)",
+                                        fontSize: "12px",
+                                    }}
+                                >
+                                    PESEL
+                                </div>
+                                <div>{wybrany.pesel}</div>
+                            </div>
+                            <div>
+                                <div
+                                    style={{
+                                        color: "var(--text-muted)",
+                                        fontSize: "12px",
+                                    }}
+                                >
+                                    Dieta
+                                </div>
+                                <div>{wybrany.dieta || "Brak"}</div>
+                            </div>
+                        </>
+                    ) : (
+                        <form className="department-form" onSubmit={zapisz}>
+                            {polaFormularza}
+                            <div className="widget-actions">
+                                <button type="submit">Zapisz</button>
+                                <button
+                                    type="button"
+                                    onClick={anulujEdycje}
+                                    style={{
+                                        backgroundColor: "var(--bg-card)",
+                                        color: "var(--text-main)",
+                                        borderColor: "var(--border-color)",
+                                    }}
+                                >
+                                    Anuluj
+                                </button>
+                            </div>
+                        </form>
+                    )}
+                </div>
             )}
-
-            {tylkoOdczyt && (
-                <p style={{ color: "#de421f", fontStyle: "italic" }}>
-                    Tryb tylko do odczytu. Nie możesz wprowadzać zmian.
-                </p>
-            )}
-
-            {blad && <p className="department-error">{blad}</p>}
-            {info && <p>{info}</p>}
-
-            <form className="department-form" onSubmit={zapisz}>
-                {!ukryjDaneMedyczne && (
-                    <label>
-                        PESEL
-                        <input
-                            value={form.pesel}
-                            onChange={zmienPole("pesel")}
-                            maxLength={11}
-                            required
-                            disabled={tylkoOdczyt}
-                        />
-                    </label>
-                )}
-                <label>
-                    Imię
-                    <input
-                        value={form.imie}
-                        onChange={zmienPole("imie")}
-                        maxLength={100}
-                        required
-                        disabled={tylkoOdczyt}
-                    />
-                </label>
-                <label>
-                    Nazwisko
-                    <input
-                        value={form.nazwisko}
-                        onChange={zmienPole("nazwisko")}
-                        maxLength={100}
-                        required
-                        disabled={tylkoOdczyt}
-                    />
-                </label>
-                {!ukryjDaneMedyczne && (
-                    <label>
-                        Dieta (opcjonalne)
-                        <input
-                            list="lista-diet"
-                            value={form.dieta}
-                            onChange={zmienPole("dieta")}
-                            maxLength={100}
-                            placeholder={
-                                !tylkoOdczyt
-                                    ? "Wybierz pozycję z listy lub wpisz własną"
-                                    : "Brak"
-                            }
-                            disabled={tylkoOdczyt}
-                        />
-                        <datalist id="lista-diet">
-                            {PROPONOWANE_DIETY.map((d) => (
-                                <option key={d} value={d} />
-                            ))}
-                        </datalist>
-                    </label>
-                )}
-
-                <button type="submit" disabled={tylkoOdczyt}>
-                    {wybrany ? "Zapisz zmiany" : "Dodaj pacjenta"}
-                </button>
-            </form>
         </>
     );
 }
