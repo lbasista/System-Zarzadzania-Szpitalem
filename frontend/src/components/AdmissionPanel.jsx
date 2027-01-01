@@ -48,11 +48,13 @@ export default function AdmissionPanel({
     const [zapisywanie, setZapisywanie] = useState(false);
     const [blad, setBlad] = useState("");
     const [info, setInfo] = useState("");
+    const [otwartyForm, setOtwartyForm] = useState(null);
 
     const maAktywnyPobyt = Boolean(pobyt);
 
     useEffect(() => {
         setBlad("");
+        setOtwartyForm(null);
         setInfo("");
     }, [pacjent?.id]);
 
@@ -113,6 +115,7 @@ export default function AdmissionPanel({
     async function wykonajAkcje(fn, komunikat) {
         setBlad("");
         setInfo("");
+        setOtwartyForm(null);
         setZapisywanie(true);
 
         try {
@@ -149,6 +152,14 @@ export default function AdmissionPanel({
         );
     }
 
+    function anulujFormularz() {
+        setBlad("");
+        setOtwartyForm(null);
+        setStanZdrowia(pobyt?.stan_zdrowia || "");
+        setTrybPrzyjecia("Skierowanie");
+        setWybraneLozko("");
+    }
+
     function obsluzTransfer(e) {
         e.preventDefault();
         wykonajAkcje(
@@ -162,240 +173,392 @@ export default function AdmissionPanel({
             ?.etykieta || pobyt?.tryb_przyjecia;
 
     return (
-        <div
-            style={{
-                marginTop: "20px",
-                paddingTop: "16px",
-                borderTop: "1px solid var(--border-color, #ddd)",
-            }}
-        >
-            <h3>Hospitalizacja</h3>
-
-            {blad && <p className="department-error">{blad}</p>}
-            {info && <p>{info}</p>}
-
+        <>
             {!maAktywnyPobyt ? (
-                czyLekarz ? (
-                    <form
-                        className="department-form"
-                        onSubmit={obsluzPrzyjecie}
-                    >
-                        <label>
-                            Wolne łóżko na oddziale
-                            <select
-                                value={wybraneLozko}
-                                onChange={(e) =>
-                                    setWybraneLozko(e.target.value)
-                                }
-                                required
-                                disabled={zapisywanie}
-                            >
-                                <option value="">Wybierz łóżko</option>
-                                {dostepneLozka.map((l) => (
-                                    <option key={l.id} value={l.id}>
-                                        {etykietaLozka(l)}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-
-                        <label>
-                            Tryb przyjęcia
-                            <select
-                                value={trybPrzyjecia}
-                                onChange={(e) =>
-                                    setTrybPrzyjecia(e.target.value)
-                                }
-                                disabled={zapisywanie}
-                            >
-                                {TRYBY_PRZYJECIA.map((t) => (
-                                    <option key={t.wartosc} value={t.wartosc}>
-                                        {t.etykieta}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-
-                        <label>
-                            Stan zdrowia w momencie przyjęcia
-                            <input
-                                list="lista-stanow-zdrowia"
-                                value={stanZdrowia}
-                                onChange={(e) => setStanZdrowia(e.target.value)}
-                                maxLength={1000}
-                                placeholder="Wybierz pozycję z listy, lub wpisz własną"
-                                required
-                                disabled={zapisywanie}
-                            />
-                        </label>
-
+                <div
+                    className={
+                        otwartyForm === "przyjecie"
+                            ? "widget widget-wide"
+                            : "widget"
+                    }
+                >
+                    <strong>Hospitalizacja</strong>
+                    {czyLekarz && otwartyForm !== "przyjecie" && (
                         <button
-                            type="submit"
-                            disabled={zapisywanie || dostepneLozka.length === 0}
+                            type="button"
+                            onClick={() => {
+                                setInfo("");
+                                setBlad("");
+                                setOtwartyForm("przyjecie");
+                            }}
+                            style={{
+                                padding: "4px 10px",
+                                fontSize: "12px",
+                            }}
                         >
-                            Zapisz
+                            Przyjmij
                         </button>
-                        {dostepneLozka.length === 0 && (
-                            <p>Brak dostępnych wolnych łóżek</p>
-                        )}
-                    </form>
-                ) : (
-                    <p>
-                        Pacjent nie posiada zapisów obecnego leczenia na tym
-                        oddziale
-                    </p>
-                )
-            ) : (
-                <>
-                    <p style={{ marginBottom: "8px" }}>
-                        Przyjęty:{" "}
-                        {new Date(pobyt.data_przyjecia).toLocaleString("pl-PL")}{" "}
-                        | Tryb: <strong>{nazwaTrybu}</strong>
-                    </p>
-
-                    <form
-                        className="department-form"
-                        onSubmit={obsluzZmianeStanu}
-                    >
-                        <label>
-                            Stan zdrowia
-                            <input
-                                list="lista-stanow-zdrowia"
-                                value={stanZdrowia}
-                                onChange={(e) => setStanZdrowia(e.target.value)}
-                                maxLength={1000}
-                                placeholder="Wybierz pozycję z listy, lub wpisz własną"
-                                required
-                                disabled={!czyLekarz || zapisywanie}
-                            />
-                        </label>
-                        {czyLekarz && (
-                            <button type="submit" disabled={zapisywanie}>
-                                Zapisz
-                            </button>
-                        )}
-                    </form>
-                    {czyLekarz && (
+                    )}
+                    {otwartyForm === "przyjecie" && czyLekarz ? (
                         <form
                             className="department-form"
-                            onSubmit={obsluzTransfer}
-                            style={{ marginTop: "8px" }}
+                            onSubmit={obsluzPrzyjecie}
                         >
                             <label>
-                                Przenieś na inne łóżko
+                                Wolne łóżko na oddziale
                                 <select
                                     value={wybraneLozko}
                                     onChange={(e) =>
                                         setWybraneLozko(e.target.value)
                                     }
                                     required
-                                    disabled={
-                                        zapisywanie || pobyt.wypis_oczekuje
-                                    }
+                                    disabled={zapisywanie}
                                 >
                                     <option value="">Wybierz łóżko</option>
                                     {dostepneLozka.map((l) => (
                                         <option key={l.id} value={l.id}>
-                                            {" "}
-                                            {etykietaLozka(l)}{" "}
+                                            {etykietaLozka(l)}
                                         </option>
                                     ))}
                                 </select>
                             </label>
-                            <button
-                                type="submit"
-                                disabled={
-                                    zapisywanie ||
-                                    pobyt.wypis_oczekuje ||
-                                    dostepneLozka.length === 0
-                                }
-                            >
-                                Przenieś
-                            </button>
-                        </form>
-                    )}
 
-                    <div style={{ marginTop: "14px" }}>
-                        {pobyt.wypis_oczekuje ? (
-                            <>
-                                <p>
-                                    Wypis oczekuje na zatwierdzenie przez
-                                    ordynatora oddziału.
+                            <label>
+                                Tryb przyjęcia
+                                <select
+                                    value={trybPrzyjecia}
+                                    onChange={(e) =>
+                                        setTrybPrzyjecia(e.target.value)
+                                    }
+                                    disabled={zapisywanie}
+                                >
+                                    {TRYBY_PRZYJECIA.map((t) => (
+                                        <option
+                                            key={t.wartosc}
+                                            value={t.wartosc}
+                                        >
+                                            {t.etykieta}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+
+                            <label>
+                                Stan zdrowia w momencie przyjęcia
+                                <input
+                                    list="lista-stanow-zdrowia"
+                                    value={stanZdrowia}
+                                    onChange={(e) =>
+                                        setStanZdrowia(e.target.value)
+                                    }
+                                    maxLength={1000}
+                                    placeholder="Wybierz pozycję z listy, lub wpisz własną"
+                                    required
+                                    disabled={zapisywanie}
+                                />
+                            </label>
+
+                            {dostepneLozka.length === 0 && (
+                                <p
+                                    style={{
+                                        color: "var(--text-muted)",
+                                        fontSize: "13px",
+                                    }}
+                                >
+                                    Brak dostępnych wolnych łóżek
                                 </p>
-                                {czyOrdynator && (
-                                    <div
-                                        style={{ display: "flex", gap: "8px" }}
-                                    >
-                                        <button
-                                            type="button"
-                                            disabled={zapisywanie}
-                                            onClick={() =>
-                                                wykonajAkcje(
-                                                    () =>
-                                                        rozpatrzWypis(
-                                                            token,
-                                                            pobyt.id,
-                                                            true,
-                                                        ),
-                                                    "Wypis został zatwierdzony. Łóżko przekazano do dezynfekcji.",
-                                                )
-                                            }
-                                            style={{
-                                                flex: 1,
-                                                color: "#3AD622",
-                                            }}
-                                        >
-                                            Zatwierdź wypis
-                                        </button>
-                                        <button
-                                            type="button"
-                                            disabled={zapisywanie}
-                                            onClick={() =>
-                                                wykonajAkcje(
-                                                    () =>
-                                                        rozpatrzWypis(
-                                                            token,
-                                                            pobyt.id,
-                                                            false,
-                                                        ),
-                                                    "Wniosek o wypis został odrzucony",
-                                                )
-                                            }
-                                            style={{
-                                                flex: 1,
-                                                color: "#D63422",
-                                            }}
-                                        >
-                                            Odrzuć wypis
-                                        </button>
-                                    </div>
-                                )}
-                            </>
-                        ) : (
-                            czyLekarz && (
+                            )}
+
+                            <div className="widget-actions">
+                                <button
+                                    type="submit"
+                                    disabled={
+                                        zapisywanie ||
+                                        dostepneLozka.length === 0
+                                    }
+                                >
+                                    Zapisz
+                                </button>
                                 <button
                                     type="button"
+                                    onClick={anulujFormularz}
                                     disabled={zapisywanie}
-                                    onClick={() =>
-                                        wykonajAkcje(
-                                            () => wystawWypis(token, pobyt.id),
-                                            "Wypis został wystawiony i oczekuje na akceptację",
-                                        )
-                                    }
-                                    style={{ width: "100%" }}
+                                    style={{
+                                        backgroundColor: "var(--bg-card)",
+                                        color: "var(--text-main)",
+                                        borderColor: "var(--border-color)",
+                                    }}
                                 >
-                                    Wystaw wypis
+                                    Anuluj
                                 </button>
-                            )
+                            </div>
+                        </form>
+                    ) : (
+                        <p
+                            style={{
+                                color: "var(--text-muted)",
+                                fontSize: "13px",
+                            }}
+                        >
+                            Pacjent nie posiada zapisów obecnego leczenia na tym
+                            oddziale.
+                        </p>
+                    )}
+                </div>
+            ) : (
+                <>
+                    <div
+                        className={
+                            otwartyForm === "stan"
+                                ? "widget widget-wide"
+                                : "widget"
+                        }
+                    >
+                        <div className="widget-head">
+                            <strong>Stan zdrowia</strong>
+                            {czyLekarz && otwartyForm !== "stan" && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setInfo("");
+                                        setBlad("");
+                                        setOtwartyForm("przyjecie");
+                                    }}
+                                    style={{
+                                        padding: "4px 10px",
+                                        fontSize: "12px",
+                                    }}
+                                >
+                                    Edytuj
+                                </button>
+                            )}
+                        </div>
+                        {otwartyForm !== "stan" ? (
+                            <>
+                                <div>{pobyt.stan_zdrowia}</div>
+                                <div
+                                    style={{
+                                        color: "var(--text-muted)",
+                                        fontSize: "12px",
+                                    }}
+                                >
+                                    Przyjęty:{" "}
+                                    {new Date(
+                                        pobyt.data_przyjecia,
+                                    ).toLocaleString("pl-PL")}
+                                </div>
+                                <div
+                                    style={{
+                                        color: "var(--text-muted)",
+                                        fontSize: "12px",
+                                    }}
+                                >
+                                    Tryb: <strong>{nazwaTrybu}</strong>
+                                </div>
+                            </>
+                        ) : (
+                            <form
+                                className="department-form"
+                                onSubmit={obsluzZmianeStanu}
+                            >
+                                <input
+                                    list="lista-stanow-zdrowia"
+                                    value={stanZdrowia}
+                                    onChange={(e) =>
+                                        setStanZdrowia(e.target.value)
+                                    }
+                                    maxLength={1000}
+                                    placeholder="Wybierz pozycję z listy, lub wpisz własną"
+                                    required
+                                    disabled={zapisywanie}
+                                />
+                                <div className="widget-actions">
+                                    <button
+                                        type="submit"
+                                        disabled={zapisywanie}
+                                    >
+                                        Zapisz
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={anulujFormularz}
+                                        disabled={zapisywanie}
+                                        style={{
+                                            background: "var(--bg-card)",
+                                            color: "var(--text-main)",
+                                            borderColor: "var(--border-color)",
+                                        }}
+                                    >
+                                        Anuluj
+                                    </button>
+                                </div>
+                            </form>
                         )}
                     </div>
+
+                    {(czyLekarz || pobyt.wypis_oczekuje) && (
+                        <div
+                            className={
+                                pobyt.wypis_oczekuje
+                                    ? "widget widget-wide widget-warn"
+                                    : "widget widget-wide"
+                            }
+                        >
+                            <strong>
+                                {pobyt.wypis_oczekuje
+                                    ? "Wypis oczekuje na zatwierdzenie"
+                                    : "Akcje hospitalizacji"}
+                            </strong>
+
+                            {pobyt.wypis_oczekuje ? (
+                                <>
+                                    <p style={{ fontSize: "13px" }}>
+                                        Wniosek wymaga decyzji ordynatora
+                                        oddziału.
+                                    </p>
+                                    {czyOrdynator && (
+                                        <div className="widget-actions">
+                                            <button
+                                                type="button"
+                                                className="btn-ok"
+                                                disabled={zapisywanie}
+                                                onClick={() =>
+                                                    wykonajAkcje(
+                                                        () =>
+                                                            rozpatrzWypis(
+                                                                token,
+                                                                pobyt.id,
+                                                                true,
+                                                            ),
+                                                        "Wypis został zatwierdzony. Łóżko przekazano do dezynfekcji.",
+                                                    )
+                                                }
+                                            >
+                                                Zatwierdź wypis
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="btn-no"
+                                                disabled={zapisywanie}
+                                                onClick={() =>
+                                                    wykonajAkcje(
+                                                        () =>
+                                                            rozpatrzWypis(
+                                                                token,
+                                                                pobyt.id,
+                                                                false,
+                                                            ),
+                                                        "Wniosek o wypis został odrzucony",
+                                                    )
+                                                }
+                                            >
+                                                Odrzuć wypis
+                                            </button>
+                                        </div>
+                                    )}
+                                </>
+                            ) : otwartyForm === "transfer" ? (
+                                <form
+                                    className="department-form"
+                                    onSubmit={obsluzTransfer}
+                                >
+                                    <label>
+                                        Nowe łóżko
+                                        <select
+                                            value={wybraneLozko}
+                                            onChange={(e) =>
+                                                setWybraneLozko(e.target.value)
+                                            }
+                                            required
+                                            disabled={zapisywanie}
+                                        >
+                                            <option value="">
+                                                Wybierz łóżko
+                                            </option>
+                                            {dostepneLozka.map((l) => (
+                                                <option key={l.id} value={l.id}>
+                                                    {etykietaLozka(l)}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    <div className="widget-actions">
+                                        <button
+                                            type="submit"
+                                            disabled={
+                                                zapisywanie ||
+                                                dostepneLozka.length === 0
+                                            }
+                                        >
+                                            Przenieś
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={anulujFormularz}
+                                            disabled={zapisywanie}
+                                            style={{
+                                                backgroundColor:
+                                                    "var(--bg-card)",
+                                                color: "var(--text-main)",
+                                                borderColor:
+                                                    "var(--border-color)",
+                                            }}
+                                        >
+                                            Anuluj
+                                        </button>
+                                    </div>
+                                </form>
+                            ) : (
+                                <div className="widget-actions">
+                                    <button
+                                        type="button"
+                                        disabled={
+                                            zapisywanie ||
+                                            dostepneLozka.length === 0
+                                        }
+                                        onClick={() => {
+                                            setInfo("");
+                                            setBlad("");
+                                            setOtwartyForm("transfer");
+                                        }}
+                                    >
+                                        Przenieś łóżko
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={zapisywanie}
+                                        onClick={() =>
+                                            wykonajAkcje(
+                                                () =>
+                                                    wystawWypis(
+                                                        token,
+                                                        pobyt.id,
+                                                    ),
+                                                "Wypis został wystawiony i oczekuje na akceptację",
+                                            )
+                                        }
+                                    >
+                                        Wystaw wypis
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </>
             )}
+
+            {blad && <p className="department-error widget-wide">{blad}</p>}
+            {info && (
+                <p className="widget-wide" style={{ fontSize: "13px" }}>
+                    {info}
+                </p>
+            )}
+
             <datalist id="lista-stanow-zdrowia">
                 {PROPONOWANE_STANY_ZDROWIA.map((s) => (
                     <option key={s} value={s} />
                 ))}
             </datalist>
-        </div>
+        </>
     );
 }
