@@ -223,24 +223,26 @@ export default function PatientsView({
             </section>
 
             <aside className="box department-panel">
-                <PatientForm
-                    token={token}
-                    wybrany={wybrany}
-                    onZapisano={() => pobierz(szukaj, wybrany?.id)}
-                    onSessionExpired={onSessionExpired}
-                    tylkoOdczyt={tylkoOdczyt}
-                    ukryjDaneMedyczne={czySanitariusz}
-                />
+                <div className="widget-grid">
+                    <PatientForm
+                        token={token}
+                        wybrany={wybrany}
+                        onZapisano={() => pobierz(szukaj, wybrany?.id)}
+                        onSessionExpired={onSessionExpired}
+                        tylkoOdczyt={tylkoOdczyt}
+                        ukryjDaneMedyczne={czySanitariusz}
+                    />
 
-                <AdmissionPanel
-                    token={token}
-                    pacjent={wybrany}
-                    pobyt={aktywnyPobyt}
-                    currentUser={currentUser}
-                    oddzialyLista={oddzialyLista}
-                    onZmiana={() => pobierz(szukaj, wybrany?.id)}
-                    onSessionExpired={onSessionExpired}
-                />
+                    <AdmissionPanel
+                        token={token}
+                        pacjent={wybrany}
+                        pobyt={aktywnyPobyt}
+                        currentUser={currentUser}
+                        oddzialyLista={oddzialyLista}
+                        onZmiana={() => pobierz(szukaj, wybrany?.id)}
+                        onSessionExpired={onSessionExpired}
+                    />
+                </div>
             </aside>
         </div>
     );
